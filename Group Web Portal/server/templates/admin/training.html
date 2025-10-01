@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Training{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h1>Training Management</h1>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Department Selection -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Select Department</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('admin_training') }}">
+                <div class="row align-items-end">
+                    <div class="col-md-4">
+                        <label for="department" class="form-label">Department:</label>
+                        <select name="department" id="department" class="form-select">
+                            <option value="">Select a department</option>
+                            {% for dept in departments %}
+                                <option value="{{ dept.id }}" {{ 'selected' if dept.id == selected_department else '' }}>
+                                    {{ dept.name }} ({{ dept.id }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary">View Training</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    {% if selected_department %}
+        {% if selected_department != 'MET' %}
+            <!-- No Training Data Available -->
+            <div class="alert alert-info">
+                <h4 class="alert-heading">Training Not Available</h4>
+                <p>Training matrices are currently only available for the MET (Metrology) department.</p>
+                <p class="mb-0">Contact your system administrator if you need training matrices for other departments.</p>
+            </div>
+        {% elif training_matrices.department_matrices or training_matrices.individual_matrices %}
+            <!-- Department Training Matrices -->
+            {% if training_matrices.department_matrices %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Department Training Matrices - {{ selected_department }}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Department-wide skills matrices showing all employees' training status.</p>
+                    <div class="row">
+                        {% for matrix in training_matrices.department_matrices %}
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">{{ matrix.category }}</h6>
+                                        <p class="card-text text-muted">Department Skills Matrix</p>
+                                        <a href="{{ matrix.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-table"></i> View Matrix
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Individual Training Matrices -->
+            {% if training_matrices.individual_matrices %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Individual Training Matrices - {{ selected_department }}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Individual employee skills matrices showing personal training progress.</p>
+                    
+                    {% for username, user_matrices in training_matrices.individual_matrices.items() %}
+                        {% if user_matrices %}
+                        <div class="mb-4">
+                            <h6 class="border-bottom pb-2 mb-3">
+                                <i class="bi bi-person"></i> {{ username|title }}
+                                <span class="badge bg-secondary ms-2">{{ user_matrices|length }} categories</span>
+                            </h6>
+                            <div class="row">
+                                {% for matrix in user_matrices %}
+                                    <div class="col-md-6 col-lg-4 mb-3">
+                                        <div class="card">
+                                            <div class="card-body text-center">
+                                                <h6 class="card-title">{{ matrix.category }}</h6>
+                                                <p class="card-text text-muted">Individual Skills Matrix</p>
+                                                <a href="{{ matrix.url }}" target="_blank" class="btn btn-outline-success btn-sm">
+                                                    <i class="bi bi-person-check"></i> View Matrix
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        {% else %}
+            <!-- No Training Matrices Found -->
+            <div class="alert alert-warning">
+                <h4 class="alert-heading">No Training Matrices Found</h4>
+                <p>No training matrices were found for the {{ selected_department }} department.</p>
+                <hr>
+                <p class="mb-0">Training matrices are generated automatically when the chart generation system runs. Contact your system administrator if matrices should be available.</p>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Instructions -->
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-clipboard-data" style="font-size: 3rem; color: #6c757d;"></i>
+                <h4 class="mt-3">Training Matrix Management</h4>
+                <p class="text-muted mb-0">Select a department above to view and manage training matrices for that department.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+{% endblock %} 

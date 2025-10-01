@@ -1,0 +1,16 @@
+{
+    "page_title": "Mark Trozzi",
+    "page_description": "This dashboard shows key metrics from the metrology database.",
+    "plots_directory": "C:\\Users\\tbates\\Python\\metrology-database-tool\\Plots",
+    "selected_plots": [
+        "Tests Over Time for mtrozzi (01_03_17 to 12_30_20) - Moving Average - Tests.html",
+        "Tests Over Time for mtrozzi (01_04_21 to 12_31_24) - Moving Average - Tests.html",
+        "Tests Over Time for mtrozzi (07_01_24 to 03_12_25) - Moving Average - Tests.html"
+    ],
+    "external_plots": [],
+    "plot_descriptions": {
+        "Tests Over Time for mtrozzi (01_03_17 to 12_30_20) - Moving Average - Tests.html": "Moving average of total test ran per stage from 2017 - 2020",
+        "Tests Over Time for mtrozzi (01_04_21 to 12_31_24) - Moving Average - Tests.html": "2021 - 2024",
+        "Tests Over Time for mtrozzi (07_01_24 to 03_12_25) - Moving Average - Tests.html": "And current FY."
+    }
+}

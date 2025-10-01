@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Department Dashboard Portal{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% block extra_css %}{% endblock %}
+    <style>
+        :root {
+            --primary-color: #004C97;
+            --secondary-color: #0077C8;
+            --accent-color: #54585A;
+        }
+        .navbar-custom {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding-left: 0;  /* Remove default padding */
+            padding-right: 0; /* Remove default padding */
+        }
+        .navbar-custom .navbar-brand,
+        .navbar-custom .nav-link {
+            color: var(--primary-color);
+        }
+        .navbar-custom .nav-link:hover {
+            color: var(--secondary-color);
+        }
+        .navbar-custom .navbar-toggler {
+            border-color: var(--primary-color);
+        }
+        .navbar-custom .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(0, 76, 151, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+        .navbar-brand img {
+            filter: none; /* Remove the white filter since we don't need it anymore */
+        }
+        .footer {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 20px 0;
+            margin-top: 50px;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .navbar-brand {
+            padding: 0; /* Remove default padding to better control logo size */
+        }
+        .container-fluid {
+            max-width: 2400px; /* Increased from 1920px */
+        }
+        .container {
+            max-width: 2000px; /* Add this line to increase regular container width */
+        }
+        .nav-pills .nav-link {
+            color: var(--primary-color);
+        }
+        
+        .nav-pills .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .nav-pills .nav-link:hover:not(.active) {
+            background-color: rgba(0, 76, 151, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .dashboard-nav {
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 0.25rem;
+        }
+        
+        .dashboard-nav .bg-light {
+            background-color: #f8f9fa !important;
+        }
+    </style>
+    <script>
+        // DASHBOARD DEBUG: Add user role information for dashboard type detection
+        window.userInfo = {
+            // Compute role based on is_admin and is_supervisor flags
+            role: {% if current_user and current_user.is_authenticated %}
+                    {% if current_user.is_admin %}
+                        'admin'
+                    {% elif current_user.is_supervisor %}
+                        'supervisor'
+                    {% else %}
+                        'user'
+                    {% endif %}
+                  {% else %}
+                    'none'
+                  {% endif %},
+            username: '{% if current_user and current_user.is_authenticated %}{{ current_user.username }}{% else %}{% endif %}',
+            is_authenticated: {% if current_user and current_user.is_authenticated %}true{% else %}false{% endif %},
+            is_supervisor: {% if current_user and current_user.is_authenticated and current_user.is_supervisor %}true{% else %}false{% endif %},
+            is_admin: {% if current_user and current_user.is_authenticated and current_user.is_admin %}true{% else %}false{% endif %}
+        };
+        
+        // Only log debug info for admin users
+        if (window.userInfo.is_admin) {
+            console.log('DASHBOARD DEBUG: User info initialized:', window.userInfo);
+        }
+    </script>
+	<script type="text/javascript">
+        // Replace 'dashboards_home_page' with the actual endpoint name 
+        // for the root ('/') of your "Department Dashboards" application.
+        var appRoot = "{{ url_for('index') }}"; 
+
+        if (appRoot.endsWith('/') && appRoot.length > 1) {
+            appRoot = appRoot.slice(0, -1);
+        }
+        window.API_BASE_PATH = appRoot; 
+        // This console.log will now appear on every page that extends base.html
+        console.log("Department Dashboards (base.html) - API_BASE_PATH set to: " + window.API_BASE_PATH); 
+    </script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-custom mb-4">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='images/new-logo_header.webp') }}" 
+                     alt="Aerotech Logo" 
+                     height="40" 
+                     class="me-4">
+                <span class="d-none d-sm-inline ms-2">Department Dashboard Portal</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        {% if not current_user.is_admin %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('view_user_dashboard') }}">My Dashboard</a>
+                        </li>
+                        {% endif %}
+                        {% if session.get('department_id') %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('view_department_dashboard', department_id=session.get('department_id')) }}">Department Dashboard</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% if current_user.is_admin %}
+                            <!-- Admin dropdown with full access for admins only -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Admin
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_users') }}">Manage Users</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_departments') }}">Manage Departments</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_dashboards') }}">Manage Dashboards</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('goals_page') }}">Manage Goals</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin_training') }}">Manage Training</a></li>
+                                </ul>
+                            </li>
+                        {% elif current_user.is_supervisor %}
+                            <!-- Limited supervisor dropdown with department-specific access -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="supervisorDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Supervisor
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="supervisorDropdown">
+                                    {% if current_user.department_id %}
+                                        <li><a class="dropdown-item" href="{{ url_for('department_user_dashboards', department_id=current_user.department_id) }}">Department Users</a></li>
+                                    {% endif %}
+                                    <li><a class="dropdown-item" href="{{ url_for('view_user_dashboard') }}">My Dashboard</a></li>
+                                </ul>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <footer class="footer mt-auto py-3">
+        <div class="container text-center">
+            <span>Department Dashboard Portal &copy; {{ now.year }}</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    {% block scripts %}{% endblock %}
+    
+    <!-- Initialize Bootstrap components -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize all dropdowns
+            var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'));
+            var dropdownList = dropdownElementList.map(function(dropdownToggleEl) {
+                return new bootstrap.Dropdown(dropdownToggleEl);
+            });
+            
+            // Initialize all tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+</body>
+</html> 

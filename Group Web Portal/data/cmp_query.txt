@@ -1,0 +1,48 @@
+-- Query to Fetch Base Data for Python Analysis
+-- <<< Replace t3.YourLaborDateColumn with the actual labor date column >>>
+-- <<< Adjust the date range as needed >>>
+SELECT
+    t4.Name,
+    t1.JobNum,
+    t1.OprSeq,
+    t2.StartDate,
+    t2.OpDesc,
+    t5.PartNum AS BasePartNum, -- Keep original PartNum
+    -- Calculate BasePartNum: Use part before '-' if exists, else use FullPartNum
+    --CASE
+        --WHEN t5.PartNum IS NOT NULL AND STRPOS(t5.PartNum, '-') > 0
+        --THEN SPLIT(t5.PartNum, '-')[OFFSET(0)]
+        --ELSE t5.PartNum -- Use the full PartNum if no hyphen (already filtered for NOT NULL)
+    --END AS BasePartNum,
+    t5.PartDescription,
+    t1.ProdStandard, -- The standard for this operation detail
+    t5.ProdQty,     -- The total quantity for the job
+    t3.LaborHrs     -- Individual Labor Hrs for this record
+    -- t3.YourLaborDateColumn -- Include the date column used for filtering
+FROM
+    `warehouse-363320.Epicor10Replication.JobOpDtl` AS t1
+JOIN
+    `warehouse-363320.Epicor10Replication.JobOper` AS t2
+    ON t1.Company = t2.Company AND t1.JobNum = t2.JobNum AND t1.OprSeq = t2.OprSeq
+JOIN
+    `warehouse-363320.Epicor10Replication.LaborDtl` AS t3
+    ON t1.Company = t3.Company AND t1.JobNum = t3.JobNum AND t1.OprSeq = t3.OprSeq
+JOIN
+    `warehouse-363320.Epicor10Replication.EmpBasic` AS t4
+    ON t3.EmployeeNum = t4.EmpID
+LEFT JOIN
+    `warehouse-363320.Epicor10Replication.JobHead` AS t5
+    ON t1.Company = t5.Company AND t1.JobNum = t5.JobNum
+WHERE
+    -- Apply general filters here (can also filter Name in Python)
+    t4.Name IN @groupList
+    -- **** RECOMMENDED DATE FILTER (Replace 'YourLaborDateColumn') ****
+    AND DATE(t2.StartDate) >= DATE '2025-01-01'
+    AND DATE(t2.StartDate) <= DATE '2025-03-31'
+    AND LEFT(t2.OpCode, 5) = 'M-CMP'
+    -- Ensure needed values are valid
+    AND t3.LaborHrs > 0 -- Exclude zero hour records? Adjust if needed
+    AND t1.ProdStandard IS NOT NULL AND t1.ProdStandard > 0 -- Need valid standard
+    AND t5.ProdQty IS NOT NULL AND t5.ProdQty > 0 -- Need valid ProdQty
+    AND t5.PartNum IS NOT NULL -- Need PartNum for BasePartNum calc
+    AND t5.PartNum != 'Prod-Service';

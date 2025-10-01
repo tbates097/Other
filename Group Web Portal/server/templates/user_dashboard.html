@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+
+{% block title %}{{ full_name if full_name else current_user.username }}'s Dashboard - {{ department.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col">
+            <!-- User Header Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">{{ full_name if full_name else current_user.username }}'s Dashboard</h3>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <p class="mb-0 opacity-75">{{ department.name }} Department</p>
+                    <div>
+                        {% if current_user.is_admin or (current_user.is_supervisor and current_user.department_id == department.id) %}
+                            <a href="{{ url_for('dashboard_builder', dashboard_type='user', identifier=target_user.id if target_user else current_user.id) }}" class="btn btn-sm">
+                                <i class="bi bi-pencil"></i> Edit Dashboard
+                            </a>
+                        {% endif %}
+                        
+                        {% if department.id == 'MET' %}
+                            <a href="https://sites.google.com/aerotech.com/metrology/" target="_blank" class="btn btn-sm me-2">
+                                <i class="bi bi-rulers"></i> Metrology Google Site
+                            </a>
+                        {% endif %}
+                        
+                        <!-- Goals link for supported departments -->
+                        {% if department.id in ['MET', 'CMP'] %}
+                            <a href="{{ url_for('goals_page') }}" class="btn btn-sm me-2">
+                                <i class="bi bi-bullseye"></i> Goals
+                            </a>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('view_department_dashboard', department_id=department.id) }}" class="btn btn-sm">
+                            <i class="bi bi-building"></i> Department Dashboard
+                        </a>
+                        
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    
+                </div>
+            </div>
+
+            {% if dashboard %}
+            <!-- Container content -->
+            <div class="container-content mb-4">
+                <!-- This is where the images/content are rendered by JavaScript -->
+            </div>
+
+            <!-- New tab navigation -->
+            <div class="dashboard-nav mb-4">
+                <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded">
+                    <div class="dashboard-nav-title">
+                        <h4 class="mb-0">Select a Tab to View</h4>
+                    </div>
+                    <ul class="nav nav-pills mb-0" id="departmentTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="metrics-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#metrics" type="button" role="tab">
+                                Metrics
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="reports-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#reports" type="button" role="tab">
+                                Reports
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="quality-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#quality" type="button" role="tab">
+                                Quality
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="training-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#training" type="button" role="tab">
+                                Training
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tab content -->
+            <div class="tab-content" id="departmentTabContent">
+                <div class="tab-pane fade show active" id="metrics" role="tabpanel">
+                    <div class="dashboard-content" data-tab="metrics"></div>
+                </div>
+                <div class="tab-pane fade" id="reports" role="tabpanel">
+                    <div class="dashboard-content" data-tab="reports"></div>
+                </div>
+                <div class="tab-pane fade" id="quality" role="tabpanel">
+                    <div class="dashboard-content" data-tab="quality"></div>
+                </div>
+                <div class="tab-pane fade" id="training" role="tabpanel">
+                    <div class="dashboard-content" data-tab="training"></div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <h4 class="alert-heading">No Dashboard Available</h4>
+                <p>There is no dashboard available for you yet.</p>
+                {% if current_user.is_admin or (current_user.is_supervisor and current_user.department_id == department.id) %}
+                    <hr>
+                    <p class="mb-0">
+                        As a supervisor or admin, you can 
+                        <a href="{{ url_for('dashboard_builder', dashboard_type='user', identifier=current_user.id) }}" class="alert-link">create a dashboard</a>
+                        using the dashboard builder.
+                    </p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        // Parse the dashboard data
+        var dashboardData = {{ content | tojson | safe }};
+        console.log('Dashboard data:', dashboardData);
+
+        // Render container content first (images, etc.)
+        if (dashboardData.containerContent && dashboardData.containerContent.length > 0) {
+            const containerDiv = document.createElement('div');
+            containerDiv.className = 'container-content mb-4';
+            
+            // Group widgets by layout
+            let currentLayout = null;
+            let currentSection = null;
+            
+            dashboardData.containerContent.forEach(item => {
+                // If layout changes or no current section, create new section
+                if (item.layout !== currentLayout || !currentSection) {
+                    currentLayout = item.layout;
+                    currentSection = document.createElement('div');
+                    currentSection.className = 'layout-section mb-4';
+                    containerDiv.appendChild(currentSection);
+                    
+                    // Add section header if it exists
+                    if (item.sectionHeader) {
+                        const headerDiv = document.createElement('div');
+                        headerDiv.className = 'section-header mb-4';
+                        headerDiv.innerHTML = `
+                            ${item.sectionHeader.title ? `<h3 class="section-title">${item.sectionHeader.title}</h3>` : ''}
+                            ${item.sectionHeader.description ? `<p class="section-description">${item.sectionHeader.description}</p>` : ''}
+                        `;
+                        currentSection.appendChild(headerDiv);
+                    }
+                    
+                    // If double layout, create row and columns
+                    if (currentLayout === 'double') {
+                        const rowDiv = document.createElement('div');
+                        rowDiv.className = 'row';
+                        
+                        const leftCol = document.createElement('div');
+                        leftCol.className = 'col-md-6';
+                        
+                        const rightCol = document.createElement('div');
+                        rightCol.className = 'col-md-6';
+                        
+                        rowDiv.appendChild(leftCol);
+                        rowDiv.appendChild(rightCol);
+                        currentSection.appendChild(rowDiv);
+                    }
+                }
+                
+                if (item.type === 'image') {
+                    const imgDiv = document.createElement('div');
+                    imgDiv.className = 'image-container';
+                    imgDiv.innerHTML = `
+                        ${item.title ? `<h4>${item.title}</h4>` : ''}
+                        <div class="image-wrapper">
+                            <img src="${item.url}" class="centered-image" alt="${item.title || 'Dashboard image'}">
+                        </div>
+                    `;
+                    
+                    if (currentLayout === 'double') {
+                        // Add to the column with fewer items
+                        const columns = currentSection.querySelectorAll('.col-md-6');
+                        const targetColumn = columns[0].children.length <= columns[1].children.length ? 
+                            columns[0] : columns[1];
+                        targetColumn.appendChild(imgDiv);
+                    } else {
+                        currentSection.appendChild(imgDiv);
+                    }
+                }
+            });
+
+            // Insert container content at the start of the main content area
+            const mainContent = document.querySelector('.card-body');
+            mainContent.insertBefore(containerDiv, mainContent.firstChild);
+        }
+
+        // Function to render widgets in a tab
+        function renderTabWidgets(tabId) {
+            const container = document.querySelector(`[data-tab="${tabId}"]`);
+            if (!container) return;
+            
+            // Clear the container
+            container.innerHTML = '';
+
+            // Get widgets for this tab
+            const tabData = dashboardData.tabs[tabId];
+            if (!tabData || !tabData.widgets) return;
+
+            // Render each widget
+            tabData.widgets.forEach(widget => {
+                if (widget.type === 'plotly-chart') {
+                    const widgetDiv = document.createElement('div');
+                    widgetDiv.className = 'chart-container mb-4';
+                    widgetDiv.innerHTML = `
+                        <iframe src="${widget.chartUrl}" 
+                                style="width:100%; height:${widget.height}px; border:none;">
+                        </iframe>
+                    `;
+                    container.appendChild(widgetDiv);
+                } 
+                else if (widget.type === 'text') {
+                    const widgetDiv = document.createElement('div');
+                    widgetDiv.className = 'text-widget mb-4';
+                    widgetDiv.innerHTML = `
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">${widget.title}</h5>
+                                <p class="card-text">${widget.content}</p>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(widgetDiv);
+                }
+            });
+        }
+
+        // Initial render of the active tab
+        renderTabWidgets('metrics');
+
+        // Handle tab changes
+        const tabs = document.querySelectorAll('[data-bs-toggle="tab"]');
+        tabs.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function(event) {
+                const tabId = event.target.id.replace('-tab', '');
+                renderTabWidgets(tabId);
+            });
+        });
+            
+    } catch (e) {
+        console.error('Error processing dashboard data:', e);
+    }
+});
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<script src="https://cdn.plot.ly/plotly-2.28.0.min.js"></script>
+<style>
+    /* Enhanced card styling */
+    .card {
+        margin-bottom: 2rem;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Stronger gradient for card-header */
+    .card-header {
+        background: linear-gradient(45deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: white;
+        border-bottom: none;
+        padding: 1.25rem;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-weight: 500;
+        color: white;
+    }
+
+    /* Card header and tab navbar base styles */
+    .card-header,
+    .d-flex.justify-content-between.align-items-center {
+        background: linear-gradient(45deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        padding: 1.25rem;
+        border-bottom: none;
+    }
+
+    /* Ensure ALL text in both sections is white */
+    .card-header,
+    .card-header h3,
+    .card-header *,
+    .d-flex.justify-content-between.align-items-center,
+    .d-flex.justify-content-between.align-items-center h4,
+    .d-flex.justify-content-between.align-items-center * {
+        color: white !important;
+    }
+
+    /* Nav pills styling */
+    .nav-pills .nav-link {
+        color: white !important;
+        background-color: rgba(255, 255, 255, 0.1) !important;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        margin: 0 0.25rem;
+        transition: all 0.2s ease;
+    }
+
+    .nav-pills .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        color: white !important;
+    }
+
+    /* Force override Bootstrap's default active state */
+    .nav-pills .nav-link.active,
+    .nav-pills .show > .nav-link,
+    .nav-pills .nav-link.active:focus,
+    .nav-pills .nav-link.active:hover {
+        background-color: #6c757d !important;
+        color: white !important;
+        font-weight: 500;
+    }
+
+    /* Enhanced tab navigation styling */
+    .dashboard-nav {
+        margin-top: 2rem;  /* Extra spacing after container content */
+    }
+
+    .dashboard-nav .nav-pills .nav-link {
+        color: #495057;
+        background-color: transparent;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .dashboard-nav .nav-pills .nav-link:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .dashboard-nav .nav-pills .nav-link.active {
+        color: #fff;
+        background-color: var(--bs-primary);
+    }
+
+    /* Layout section styling */
+    .layout-section {
+        margin-bottom: 2rem;
+    }
+
+    .layout-section .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin-right: -15px;
+        margin-left: -15px;
+    }
+
+    .layout-section .col-md-6 {
+        display: flex;
+        flex-direction: column;
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    /* Image container styles */
+    .image-container {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1.5rem;
+    }
+
+    .image-container h4 {
+        margin-bottom: 1rem;
+        color: #333;
+    }
+
+    .image-wrapper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        overflow: hidden;
+    }
+
+    .centered-image {
+        max-width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+    }
+
+    /* Section header styles */
+    .section-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .section-description {
+        color: #666;
+        font-size: 0.95rem;
+    }
+
+    /* Tab content styles */
+    .tab-content {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .dashboard-content {
+        min-height: 200px;
+    }
+
+    /* Chart container styles */
+    .chart-container {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        margin-bottom: 1.5rem;
+    }
+
+    .chart-container iframe {
+        border: none;
+        width: 100%;
+        border-radius: 0.25rem;
+    }
+
+    /* Animation */
+    .dashboard-content {
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}

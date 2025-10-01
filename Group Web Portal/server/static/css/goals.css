@@ -1,0 +1,210 @@
+/* Goals System Styles - Matching Department Dashboard Portal theme */
+
+:root {
+    --primary-color: #004C97;
+    --secondary-color: #0077C8;
+    --accent-color: #54585A;
+}
+
+.goals-manager {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Stats Cards */
+.goals-stats .stat-card {
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    transition: transform 0.2s ease;
+}
+
+.goals-stats .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.goals-stats .stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.goals-stats .stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* Goal Cards */
+.goal-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    transition: all 0.2s ease;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.goal-card .card-body {
+    padding: 1.5rem;
+}
+
+.goal-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+/* Goal Priority Indicators */
+.goal-priority-high { border-left: 4px solid #dc3545; }
+.goal-priority-medium { border-left: 4px solid #ffc107; }
+.goal-priority-low { border-left: 4px solid #28a745; }
+.goal-priority-critical { border-left: 4px solid #6f42c1; }
+
+/* Goal Status Backgrounds */
+.goal-status-active { background-color: #f8f9fa; }
+.goal-status-completed { background-color: #e8f5e8; }
+.goal-status-paused { background-color: #fff3e0; }
+.goal-status-draft { background-color: #f5f5f5; }
+
+/* Progress Bar */
+.progress-bar-container {
+    background-color: #e9ecef;
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+    width: 100%;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+    background-color: var(--primary-color);
+}
+
+/* Employee Selector */
+.employee-selector {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Goal Meta Information */
+.goal-meta {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.goal-category-badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+/* Notification Badges */
+#pending-approvals-badge, #new-comments-badge, #overdue-goals-badge {
+    cursor: pointer;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+#viewPendingBtn {
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 5px rgba(13, 202, 240, 0.5); }
+    to { box-shadow: 0 0 20px rgba(13, 202, 240, 0.8); }
+}
+
+/* Modal Customizations */
+.modal-content {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    background-color: var(--primary-color);
+    color: white;
+    border-radius: 10px 10px 0 0;
+}
+
+.modal-header .btn-close {
+    filter: invert(1);
+}
+
+/* Buttons matching your theme */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+/* Form elements */
+.form-select:focus, .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 76, 151, 0.25);
+}
+
+/* Alert styling */
+.alert-warning {
+    border-left: 4px solid #ffc107;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .goals-stats .stat-card {
+        margin-bottom: 10px;
+    }
+    
+    .d-flex.gap-2 {
+        flex-direction: column;
+        gap: 0.5rem !important;
+    }
+    
+    .employee-selector .d-flex {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+}
+
+/* Comments section */
+#commentsList {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+#commentsList .border {
+    transition: background-color 0.2s ease;
+}
+
+#commentsList .border:hover {
+    background-color: #f8f9fa;
+}
+
+/* Success message styling */
+.alert-success {
+    border-left: 4px solid #28a745;
+}
+
+/* Emergency cleanup button */
+.position-fixed .btn-outline-danger {
+    opacity: 0.7;
+}
+
+.position-fixed .btn-outline-danger:hover {
+    opacity: 1;
+} 

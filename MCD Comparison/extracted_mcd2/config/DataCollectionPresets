@@ -1,0 +1,274 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<File SchemaVersion="1.0">
+  <FileInformation>
+    <SoftwareVersion>2.9.1.2927</SoftwareVersion>
+    <OldestCompatibleSoftwareVersion>2.8.0.0</OldestCompatibleSoftwareVersion>
+  </FileInformation>
+  <Data>
+    <DataCollectionPresets>
+<ArrayOfDataCollectionPreset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <DataCollectionPreset>
+    <Name>Min Step</Name>
+    <Description />
+    <Configuration>
+      <PointsToCollect>1000</PointsToCollect>
+      <CollectionPeriod>0.001</CollectionPeriod>
+      <SignalCollection>
+        <DataCollectionSignal SignalType="OneDimension">
+          <SignalComponent ComponentType="XComponent">
+            <SignalEntry xsi:type="AxisSignalEntry">
+              <ContextKey>
+                <Category>Axis</Category>
+                <IndexName>X</IndexName>
+                <Index>0</Index>
+              </ContextKey>
+              <DefaultLabel>Ain0</DefaultLabel>
+              <Label>Ain0</Label>
+              <Color>
+                <A>255</A>
+                <R>0</R>
+                <G>0</G>
+                <B>255</B>
+                <ScA>1</ScA>
+                <ScR>0</ScR>
+                <ScG>0</ScG>
+                <ScB>1</ScB>
+              </Color>
+              <SignalName>Analog Input 0</SignalName>
+              <ScaleFactor>2540</ScaleFactor>
+              <Offset>0</Offset>
+              <DisplaySignal>true</DisplaySignal>
+              <OptionalArgument>
+                <Value>0</Value>
+                <MinValue>0</MinValue>
+                <MaxValue>0</MaxValue>
+                <DisplayInHex>false</DisplayInHex>
+              </OptionalArgument>
+              <MaskBit>
+                <BitName />
+                <BitShortName />
+                <Enabled>false</Enabled>
+                <MaskValue>1</MaskValue>
+                <Operation>OnOff</Operation>
+              </MaskBit>
+              <SignalUnitType>Unknown</SignalUnitType>
+              <SortPriority>2147483647</SortPriority>
+            </SignalEntry>
+          </SignalComponent>
+        </DataCollectionSignal>
+        <DataCollectionSignal SignalType="OneDimension">
+          <SignalComponent ComponentType="XComponent">
+            <SignalEntry xsi:type="AxisSignalEntry">
+              <ContextKey>
+                <Category>Axis</Category>
+                <IndexName>Y</IndexName>
+                <Index>1</Index>
+              </ContextKey>
+              <DefaultLabel>PosErr</DefaultLabel>
+              <Label>PosErr</Label>
+              <Color>
+                <A>255</A>
+                <R>0</R>
+                <G>0</G>
+                <B>255</B>
+                <ScA>1</ScA>
+                <ScR>0</ScR>
+                <ScG>0</ScG>
+                <ScB>1</ScB>
+              </Color>
+              <SignalName>Position Error</SignalName>
+              <ScaleFactor>1</ScaleFactor>
+              <Offset>0</Offset>
+              <DisplaySignal>true</DisplaySignal>
+              <OptionalArgument>
+                <Value>0</Value>
+                <MinValue>0</MinValue>
+                <MaxValue>0</MaxValue>
+                <DisplayInHex>false</DisplayInHex>
+              </OptionalArgument>
+              <MaskBit>
+                <BitName />
+                <BitShortName />
+                <Enabled>false</Enabled>
+                <MaskValue>1</MaskValue>
+                <Operation>OnOff</Operation>
+              </MaskBit>
+              <SignalUnitType>Distance</SignalUnitType>
+              <SortPriority>1</SortPriority>
+            </SignalEntry>
+          </SignalComponent>
+        </DataCollectionSignal>
+        <DataCollectionSignal SignalType="OneDimension">
+          <SignalComponent ComponentType="XComponent">
+            <SignalEntry xsi:type="AxisSignalEntry">
+              <ContextKey>
+                <Category>Axis</Category>
+                <IndexName>Y</IndexName>
+                <Index>1</Index>
+              </ContextKey>
+              <DefaultLabel>AccCmd</DefaultLabel>
+              <Label>AccCmd</Label>
+              <Color>
+                <A>255</A>
+                <R>0</R>
+                <G>0</G>
+                <B>128</B>
+                <ScA>1</ScA>
+                <ScR>0</ScR>
+                <ScG>0</ScG>
+                <ScB>0.21586053</ScB>
+              </Color>
+              <SignalName>Acceleration Command</SignalName>
+              <ScaleFactor>1</ScaleFactor>
+              <Offset>0</Offset>
+              <DisplaySignal>true</DisplaySignal>
+              <OptionalArgument>
+                <Value>0</Value>
+                <MinValue>0</MinValue>
+                <MaxValue>0</MaxValue>
+                <DisplayInHex>false</DisplayInHex>
+              </OptionalArgument>
+              <MaskBit>
+                <BitName />
+                <BitShortName />
+                <Enabled>false</Enabled>
+                <MaskValue>1</MaskValue>
+                <Operation>OnOff</Operation>
+              </MaskBit>
+              <SignalUnitType>Acceleration</SignalUnitType>
+              <SortPriority>4</SortPriority>
+            </SignalEntry>
+          </SignalComponent>
+        </DataCollectionSignal>
+        <DataCollectionSignal SignalType="OneDimension">
+          <SignalComponent ComponentType="XComponent">
+            <SignalEntry xsi:type="AxisSignalEntry">
+              <ContextKey>
+                <Category>Axis</Category>
+                <IndexName>Y</IndexName>
+                <Index>1</Index>
+              </ContextKey>
+              <DefaultLabel>AccFbk</DefaultLabel>
+              <Label>AccFbk</Label>
+              <Color>
+                <A>255</A>
+                <R>139</R>
+                <G>69</G>
+                <B>19</B>
+                <ScA>1</ScA>
+                <ScR>0.25818288</ScR>
+                <ScG>0.059511244</ScG>
+                <ScB>0.006512091</ScB>
+              </Color>
+              <SignalName>Acceleration Feedback</SignalName>
+              <ScaleFactor>1</ScaleFactor>
+              <Offset>0</Offset>
+              <DisplaySignal>true</DisplaySignal>
+              <OptionalArgument>
+                <Value>0</Value>
+                <MinValue>0</MinValue>
+                <MaxValue>0</MaxValue>
+                <DisplayInHex>false</DisplayInHex>
+              </OptionalArgument>
+              <MaskBit>
+                <BitName />
+                <BitShortName />
+                <Enabled>false</Enabled>
+                <MaskValue>1</MaskValue>
+                <Operation>OnOff</Operation>
+              </MaskBit>
+              <SignalUnitType>Acceleration</SignalUnitType>
+              <SortPriority>4</SortPriority>
+            </SignalEntry>
+          </SignalComponent>
+        </DataCollectionSignal>
+        <DataCollectionSignal SignalType="OneDimension">
+          <SignalComponent ComponentType="XComponent">
+            <SignalEntry xsi:type="AxisSignalEntry">
+              <ContextKey>
+                <Category>Axis</Category>
+                <IndexName>Y</IndexName>
+                <Index>1</Index>
+              </ContextKey>
+              <DefaultLabel>CurCmd</DefaultLabel>
+              <Label>CurCmd</Label>
+              <Color>
+                <A>255</A>
+                <R>128</R>
+                <G>0</G>
+                <B>128</B>
+                <ScA>1</ScA>
+                <ScR>0.21586053</ScR>
+                <ScG>0</ScG>
+                <ScB>0.21586053</ScB>
+              </Color>
+              <SignalName>Current Command</SignalName>
+              <ScaleFactor>1</ScaleFactor>
+              <Offset>0</Offset>
+              <DisplaySignal>true</DisplaySignal>
+              <OptionalArgument>
+                <Value>0</Value>
+                <MinValue>0</MinValue>
+                <MaxValue>0</MaxValue>
+                <DisplayInHex>false</DisplayInHex>
+              </OptionalArgument>
+              <MaskBit>
+                <BitName />
+                <BitShortName />
+                <Enabled>false</Enabled>
+                <MaskValue>1</MaskValue>
+                <Operation>OnOff</Operation>
+              </MaskBit>
+              <SignalUnitType>Unknown</SignalUnitType>
+              <SortPriority>5</SortPriority>
+            </SignalEntry>
+          </SignalComponent>
+        </DataCollectionSignal>
+        <DataCollectionSignal SignalType="OneDimension">
+          <SignalComponent ComponentType="XComponent">
+            <SignalEntry xsi:type="AxisSignalEntry">
+              <ContextKey>
+                <Category>Axis</Category>
+                <IndexName>Y</IndexName>
+                <Index>1</Index>
+              </ContextKey>
+              <DefaultLabel>CurFbk</DefaultLabel>
+              <Label>CurFbk</Label>
+              <Color>
+                <A>255</A>
+                <R>255</R>
+                <G>0</G>
+                <B>0</B>
+                <ScA>1</ScA>
+                <ScR>1</ScR>
+                <ScG>0</ScG>
+                <ScB>0</ScB>
+              </Color>
+              <SignalName>Current Feedback</SignalName>
+              <ScaleFactor>1</ScaleFactor>
+              <Offset>0</Offset>
+              <DisplaySignal>true</DisplaySignal>
+              <OptionalArgument>
+                <Value>0</Value>
+                <MinValue>0</MinValue>
+                <MaxValue>0</MaxValue>
+                <DisplayInHex>false</DisplayInHex>
+              </OptionalArgument>
+              <MaskBit>
+                <BitName />
+                <BitShortName />
+                <Enabled>false</Enabled>
+                <MaskValue>1</MaskValue>
+                <Operation>OnOff</Operation>
+              </MaskBit>
+              <SignalUnitType>Unknown</SignalUnitType>
+              <SortPriority>5</SortPriority>
+            </SignalEntry>
+          </SignalComponent>
+        </DataCollectionSignal>
+      </SignalCollection>
+    </Configuration>
+  </DataCollectionPreset>
+</ArrayOfDataCollectionPreset></DataCollectionPresets>
+  </Data>
+</File>

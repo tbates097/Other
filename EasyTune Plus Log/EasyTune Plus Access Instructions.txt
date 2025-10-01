@@ -1,0 +1,26 @@
+EasyTune Plus Results Tool - Access Instructions
+==============================================
+
+To access the EasyTune Plus Results analysis tool:
+
+1. Navigate to the shared network drive: \\[your-shared-drive]\Tools\
+2. Double-click on "EasyTune Plus Results.url"
+3. The tool will open in your web browser
+
+Alternative shortcuts available:
+- "SO Analysis Tool.url"
+- "Performance Results Review.url"
+
+All shortcuts open the same application.
+
+Features:
+- Enter SO numbers to view stability analysis results
+- Review historical analysis data
+- Add comments to previous analyses
+- Approve/reject results with reasons
+
+For technical support, contact: [Your IT Team]
+
+Server Details (for IT reference):
+- Server: 10.1.253.59:8086
+- Application: EasyTune Plus Results Record

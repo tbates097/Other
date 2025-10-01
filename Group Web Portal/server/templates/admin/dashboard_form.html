@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Department Dashboard Portal{% endblock %}
+
+{% block content %}
+<script type="text/javascript">
+    // Replace 'dashboards_index_endpoint_name' with the actual endpoint name 
+    // for the root of your Department Dashboards application.
+    var appRoot = "{{ url_for('index') }}"; 
+
+    if (appRoot.endsWith('/') && appRoot.length > 1) {
+        appRoot = appRoot.slice(0, -1);
+    }
+    window.API_BASE_PATH = appRoot; // This should become "/dashboards"
+    console.log("Department Dashboards - API_BASE_PATH set to: " + window.API_BASE_PATH); 
+</script>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h1>{{ title }}</h1>
+        <a href="{{ url_for('admin_dashboards') }}" class="btn btn-secondary">Back to Dashboards</a>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin_dashboard_create', dashboard_type=dashboard_type) }}">
+                {{ form.hidden_tag() }}
+                
+                <div class="mb-3">
+                    {{ form.department_id.label(class="form-label") }}
+                    {% if dashboard and dashboard.department_id %}
+                        {{ form.department_id(class="form-select", disabled="disabled") }}
+                        <input type="hidden" name="department_id" value="{{ dashboard.department_id }}">
+                    {% else %}
+                        {{ form.department_id(class="form-select") }}
+                    {% endif %}
+                    <small class="form-text text-muted">The department this dashboard belongs to.</small>
+                    {% if form.department_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.department_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% if dashboard_type == 'user' %}
+                    <div class="mb-3">
+                        {{ form.target_user_id.label(class="form-label") }}
+                        {{ form.target_user_id(class="form-select") }}
+                        <small class="form-text text-muted">The user this dashboard is for.</small>
+                        {% if form.target_user_id.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.target_user_id.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    {{ form.title.label(class="form-label") }}
+                    {{ form.title(class="form-control", value=(dashboard.title if dashboard else '')) }}
+                    <small class="form-text text-muted">A descriptive title for the dashboard.</small>
+                    {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.title.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    {{ form.description.label(class="form-label") }}
+                    {{ form.description(class="form-control", rows=3) }}
+                    <small class="form-text text-muted">A brief description of the dashboard's purpose.</small>
+                    {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.description.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="d-grid">
+                    {{ form.submit(class="btn btn-primary", type="submit") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Add JavaScript to handle department selection for user dashboards
+    document.addEventListener('DOMContentLoaded', function() {
+        const departmentSelect = document.getElementById('department_id');
+        const targetUserSelect = document.getElementById('target_user_id');
+        const form = document.querySelector('form');
+        
+        // Add form submission debugging
+        if (form) {
+            form.addEventListener('submit', function(event) {
+                console.log('Form submission event triggered');
+                console.log('Form action:', this.action);
+                console.log('Form method:', this.method);
+                
+                // Log all form data
+                const formData = new FormData(this);
+                console.log('Form data:');
+                for (let pair of formData.entries()) {
+                    console.log(pair[0]+ ': ' + pair[1]); 
+                }
+                
+                // Continue with the submission - don't prevent default
+            });
+        }
+        
+        if (departmentSelect && targetUserSelect) {
+            departmentSelect.addEventListener('change', function() {
+                const departmentId = this.value;
+                
+                // Clear current options
+                targetUserSelect.innerHTML = '<option value="">Select User</option>';
+                
+                if (departmentId) {
+                    console.log('Fetching users for department:', departmentId);
+                    // Fetch users for this department
+                    fetch(window.API_BASE_PATH + `/api/departments/${departmentId}/users`)
+                        .then(response => {
+                            console.log('Response status:', response.status);
+                            return response.json();
+                        })
+                        .then(data => {
+                            console.log('Received data:', data);
+                            if (data.users && data.users.length > 0) {
+                                console.log(`Found ${data.users.length} users`);
+                                data.users.forEach(user => {
+                                    const option = document.createElement('option');
+                                    option.value = user.id;
+                                    option.textContent = user.name;
+                                    targetUserSelect.appendChild(option);
+                                });
+                            } else {
+                                console.log('No users found in department');
+                                const option = document.createElement('option');
+                                option.value = '';
+                                option.textContent = 'No users in this department';
+                                targetUserSelect.appendChild(option);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error fetching users:', error);
+                            const option = document.createElement('option');
+                            option.value = '';
+                            option.textContent = 'Error loading users';
+                            targetUserSelect.appendChild(option);
+                        });
+                }
+            });
+        }
+    });
+</script>
+{% endblock %} 

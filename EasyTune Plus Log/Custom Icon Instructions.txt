@@ -1,0 +1,36 @@
+Creating Custom Icons for EasyTune Plus
+========================================
+
+Option 1: Use Online Icon Converter
+- Go to https://convertio.co/png-ico/ or similar
+- Upload your company logo or custom image
+- Convert to .ico format
+- Save as "easytune-icon.ico"
+
+Option 2: Use Built-in Paint
+- Create a 32x32 or 48x48 pixel image in Paint
+- Save as PNG, then rename to .ico
+
+Option 3: Professional Icons
+- Download from icons8.com, flaticon.com
+- Search for "chart", "analysis", "performance"
+- Convert to .ico format
+
+Using Custom Icon:
+1. Save your .ico file to: C:\Icons\easytune-icon.ico
+2. Update your .url file:
+   IconFile=C:\Icons\easytune-icon.ico
+   IconIndex=0
+
+Network Deployment:
+- Save icon to shared drive: \\server\shared\icons\easytune-icon.ico
+- Update .url file:
+   IconFile=\\server\shared\icons\easytune-icon.ico
+   IconIndex=0
+
+Recommended Icon Themes:
+- Bar chart or line graph (analysis)
+- Gear/settings (tool)
+- Magnifying glass (review)
+- Document with chart (results)
+- Computer/server (system tool)

@@ -1,0 +1,258 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<File SchemaVersion="1.0.0.0">
+	<FileInformation>
+		<SoftwareVersion>2.9.1.2927</SoftwareVersion>
+		<OldestCompatibleSoftwareVersion>1.0.0.0</OldestCompatibleSoftwareVersion>
+	</FileInformation>
+	<Data>
+		<Parameters>
+			<System />
+			<Axes>
+				<Axis Index="0">
+					<P id="67" n="AbortDecelRate">1100</P>
+					<P id="503" n="AmplifierEnableOutputMode">1</P>
+					<P id="29" n="AverageCurrentThreshold">4.197731</P>
+					<P id="0" n="AxisName">ST01</P>
+					<P id="532" n="BusOvervoltageThreshold">400</P>
+					<P id="40" n="CommutationOffset">26</P>
+					<P id="4" n="CountsPerUnit">50000</P>
+					<P id="540" n="CurrentLoopFeedforwardBackEmf">21.28</P>
+					<P id="541" n="CurrentLoopFeedforwardBusVoltage">160</P>
+					<P id="539" n="CurrentLoopFeedforwardGainLff">1.33</P>
+					<P id="538" n="CurrentLoopFeedforwardGainRff">4.8</P>
+					<P id="21" n="CurrentLoopGainK">700</P>
+					<P id="20" n="CurrentLoopGainKi">2600</P>
+					<P id="398" n="CurrentLoopSetup">32</P>
+					<P id="66" n="DefaultAxisRampRate">1000</P>
+					<P id="65" n="DefaultAxisSpeed">80</P>
+					<P id="55" n="EndOfTravelLimitSetup">6</P>
+					<P id="22" n="FaultMask">1355157455</P>
+					<P id="181" n="FaultSetup">38</P>
+					<P id="44" n="FeedbackInput0">1</P>
+					<P id="46" n="FeedbackInput1">1</P>
+					<P id="390" n="FeedforwardAdvance">0.31478906</P>
+					<P id="463" n="FeedforwardFilter00CoeffD1">-1.1682607</P>
+					<P id="464" n="FeedforwardFilter00CoeffD2">0.42411822</P>
+					<P id="460" n="FeedforwardFilter00CoeffN0">0.06396438</P>
+					<P id="461" n="FeedforwardFilter00CoeffN1">0.12792876</P>
+					<P id="462" n="FeedforwardFilter00CoeffN2">0.06396438</P>
+					<P id="499" n="FeedforwardFilterSetup">1</P>
+					<P id="7" n="FeedforwardGainAff">11.4</P>
+					<P id="496" n="FeedforwardGainNormalizationFactor">925500000</P>
+					<P id="6" n="FeedforwardGainVff">0</P>
+					<P id="71" n="HomeOffset">-12.413516693115206</P>
+					<P id="72" n="HomeRampRate">500</P>
+					<P id="70" n="HomeSpeed">50</P>
+					<P id="68" n="HomeType">1</P>
+					<P id="36" n="InPositionDistance">0.0001</P>
+					<P id="109" n="JoystickHighSpeed">160</P>
+					<P id="108" n="JoystickLowSpeed">80</P>
+					<P id="81" n="LimitDebounceDistance">1</P>
+					<P id="35" n="MaxCurrentClamp">10</P>
+					<P id="92" n="MaxJogSpeed">80</P>
+					<P id="205" n="MaxSpeedClamp">2000</P>
+					<P id="500" n="MotorPolePitch">25</P>
+					<P id="28" n="PositionErrorThreshold">0.25</P>
+					<P id="50" n="PrimaryEncoder0CosineGain">1.0323827</P>
+					<P id="51" n="PrimaryEncoder0CosineOffset">-1.1227365</P>
+					<P id="52" n="PrimaryEncoder0Phase">0.18169338</P>
+					<P id="48" n="PrimaryEncoder0SineGain">1.02932</P>
+					<P id="49" n="PrimaryEncoder0SineOffset">-2.6011715</P>
+					<P id="47" n="PrimaryEncoderMultiplicationFactor">1000</P>
+					<P id="501" n="PrimaryFeedbackResolution">0.02</P>
+					<P id="43" n="PrimaryFeedbackType">2</P>
+					<P id="12" n="ServoLoopFilter00CoeffD1">-1.1682607</P>
+					<P id="13" n="ServoLoopFilter00CoeffD2">0.42411822</P>
+					<P id="9" n="ServoLoopFilter00CoeffN0">0.06396438</P>
+					<P id="10" n="ServoLoopFilter00CoeffN1">0.12792876</P>
+					<P id="11" n="ServoLoopFilter00CoeffN2">0.06396438</P>
+					<P id="17" n="ServoLoopFilter01CoeffD1">-1.7914627</P>
+					<P id="18" n="ServoLoopFilter01CoeffD2">0.86830306</P>
+					<P id="14" n="ServoLoopFilter01CoeffN0">0.956039</P>
+					<P id="15" n="ServoLoopFilter01CoeffN1">-1.7914627</P>
+					<P id="16" n="ServoLoopFilter01CoeffN2">0.91226405</P>
+					<P id="85" n="ServoLoopFilter02CoeffD1">-1.6838582</P>
+					<P id="86" n="ServoLoopFilter02CoeffD2">0.9480717</P>
+					<P id="82" n="ServoLoopFilter02CoeffN0">0.9757513</P>
+					<P id="83" n="ServoLoopFilter02CoeffN1">-1.6838582</P>
+					<P id="84" n="ServoLoopFilter02CoeffN2">0.97232044</P>
+					<P id="90" n="ServoLoopFilter03CoeffD1">0</P>
+					<P id="91" n="ServoLoopFilter03CoeffD2">0</P>
+					<P id="87" n="ServoLoopFilter03CoeffN0">1</P>
+					<P id="88" n="ServoLoopFilter03CoeffN1">0</P>
+					<P id="89" n="ServoLoopFilter03CoeffN2">0</P>
+					<P id="185" n="ServoLoopFilter04CoeffD1">0</P>
+					<P id="186" n="ServoLoopFilter04CoeffD2">0</P>
+					<P id="182" n="ServoLoopFilter04CoeffN0">1</P>
+					<P id="183" n="ServoLoopFilter04CoeffN1">0</P>
+					<P id="184" n="ServoLoopFilter04CoeffN2">0</P>
+					<P id="190" n="ServoLoopFilter05CoeffD1">0</P>
+					<P id="191" n="ServoLoopFilter05CoeffD2">0</P>
+					<P id="187" n="ServoLoopFilter05CoeffN0">1</P>
+					<P id="188" n="ServoLoopFilter05CoeffN1">0</P>
+					<P id="189" n="ServoLoopFilter05CoeffN2">0</P>
+					<P id="178" n="ServoLoopFilterSetup">7</P>
+					<P id="486" n="ServoLoopGainK">5.722</P>
+					<P id="484" n="ServoLoopGainKip">12.72</P>
+					<P id="487" n="ServoLoopGainKiv">25.45</P>
+					<P id="489" n="ServoLoopGainNormalizationFactor">925500</P>
+					<P id="34" n="SoftwareLimitHigh">50.1</P>
+					<P id="33" n="SoftwareLimitLow">-50.1</P>
+					<P id="32" n="VelocityErrorThreshold">200</P>
+				</Axis>
+				<Axis Index="1">
+					<P id="67" n="AbortDecelRate">1100</P>
+					<P id="503" n="AmplifierEnableOutputMode">1</P>
+					<P id="29" n="AverageCurrentThreshold">4.197731</P>
+					<P id="0" n="AxisName">ST02</P>
+					<P id="532" n="BusOvervoltageThreshold">400</P>
+					<P id="40" n="CommutationOffset">30</P>
+					<P id="4" n="CountsPerUnit">50000</P>
+					<P id="540" n="CurrentLoopFeedforwardBackEmf">21.28</P>
+					<P id="541" n="CurrentLoopFeedforwardBusVoltage">160</P>
+					<P id="539" n="CurrentLoopFeedforwardGainLff">1.33</P>
+					<P id="538" n="CurrentLoopFeedforwardGainRff">4.8</P>
+					<P id="21" n="CurrentLoopGainK">700</P>
+					<P id="20" n="CurrentLoopGainKi">2600</P>
+					<P id="398" n="CurrentLoopSetup">32</P>
+					<P id="66" n="DefaultAxisRampRate">1000</P>
+					<P id="65" n="DefaultAxisSpeed">80</P>
+					<P id="55" n="EndOfTravelLimitSetup">6</P>
+					<P id="22" n="FaultMask">1355157455</P>
+					<P id="181" n="FaultSetup">38</P>
+					<P id="44" n="FeedbackInput0">1</P>
+					<P id="46" n="FeedbackInput1">1</P>
+					<P id="390" n="FeedforwardAdvance">0.5026612</P>
+					<P id="463" n="FeedforwardFilter00CoeffD1">-1.1682607</P>
+					<P id="464" n="FeedforwardFilter00CoeffD2">0.42411822</P>
+					<P id="460" n="FeedforwardFilter00CoeffN0">0.06396438</P>
+					<P id="461" n="FeedforwardFilter00CoeffN1">0.12792876</P>
+					<P id="462" n="FeedforwardFilter00CoeffN2">0.06396438</P>
+					<P id="499" n="FeedforwardFilterSetup">1</P>
+					<P id="7" n="FeedforwardGainAff">2.32</P>
+					<P id="496" n="FeedforwardGainNormalizationFactor">925500000</P>
+					<P id="71" n="HomeOffset">1.0823626708984655</P>
+					<P id="72" n="HomeRampRate">500</P>
+					<P id="70" n="HomeSpeed">50</P>
+					<P id="68" n="HomeType">1</P>
+					<P id="36" n="InPositionDistance">0.0001</P>
+					<P id="109" n="JoystickHighSpeed">160</P>
+					<P id="108" n="JoystickLowSpeed">80</P>
+					<P id="81" n="LimitDebounceDistance">1</P>
+					<P id="35" n="MaxCurrentClamp">10</P>
+					<P id="92" n="MaxJogSpeed">80</P>
+					<P id="205" n="MaxSpeedClamp">2000</P>
+					<P id="500" n="MotorPolePitch">25</P>
+					<P id="28" n="PositionErrorThreshold">0.25</P>
+					<P id="50" n="PrimaryEncoder0CosineGain">1.0484555</P>
+					<P id="51" n="PrimaryEncoder0CosineOffset">-0.5071764</P>
+					<P id="52" n="PrimaryEncoder0Phase">0.21257533</P>
+					<P id="48" n="PrimaryEncoder0SineGain">1.0297484</P>
+					<P id="49" n="PrimaryEncoder0SineOffset">-0.8666736</P>
+					<P id="47" n="PrimaryEncoderMultiplicationFactor">1000</P>
+					<P id="501" n="PrimaryFeedbackResolution">0.02</P>
+					<P id="43" n="PrimaryFeedbackType">2</P>
+					<P id="12" n="ServoLoopFilter00CoeffD1">-1.1682607</P>
+					<P id="13" n="ServoLoopFilter00CoeffD2">0.42411822</P>
+					<P id="9" n="ServoLoopFilter00CoeffN0">0.06396438</P>
+					<P id="10" n="ServoLoopFilter00CoeffN1">0.12792876</P>
+					<P id="11" n="ServoLoopFilter00CoeffN2">0.06396438</P>
+					<P id="17" n="ServoLoopFilter01CoeffD1">0</P>
+					<P id="18" n="ServoLoopFilter01CoeffD2">0</P>
+					<P id="14" n="ServoLoopFilter01CoeffN0">1</P>
+					<P id="15" n="ServoLoopFilter01CoeffN1">0</P>
+					<P id="16" n="ServoLoopFilter01CoeffN2">0</P>
+					<P id="85" n="ServoLoopFilter02CoeffD1">0</P>
+					<P id="86" n="ServoLoopFilter02CoeffD2">0</P>
+					<P id="82" n="ServoLoopFilter02CoeffN0">1</P>
+					<P id="83" n="ServoLoopFilter02CoeffN1">0</P>
+					<P id="84" n="ServoLoopFilter02CoeffN2">0</P>
+					<P id="486" n="ServoLoopGainK">1.529</P>
+					<P id="484" n="ServoLoopGainKip">34.36</P>
+					<P id="487" n="ServoLoopGainKiv">68.72</P>
+					<P id="489" n="ServoLoopGainNormalizationFactor">925500</P>
+					<P id="34" n="SoftwareLimitHigh">50.1</P>
+					<P id="33" n="SoftwareLimitLow">-50.1</P>
+					<P id="32" n="VelocityErrorThreshold">200</P>
+				</Axis>
+				<Axis Index="2">
+					<P id="67" n="AbortDecelRate">1100</P>
+					<P id="29" n="AverageCurrentThreshold">2.0996442</P>
+					<P id="0" n="AxisName">ST03</P>
+					<P id="532" n="BusOvervoltageThreshold">400</P>
+					<P id="4" n="CountsPerUnit">2000</P>
+					<P id="540" n="CurrentLoopFeedforwardBackEmf">34</P>
+					<P id="541" n="CurrentLoopFeedforwardBusVoltage">160</P>
+					<P id="539" n="CurrentLoopFeedforwardGainLff">3.4</P>
+					<P id="538" n="CurrentLoopFeedforwardGainRff">13.6</P>
+					<P id="21" n="CurrentLoopGainK">1300</P>
+					<P id="20" n="CurrentLoopGainKi">3900</P>
+					<P id="398" n="CurrentLoopSetup">32</P>
+					<P id="66" n="DefaultAxisRampRate">1000</P>
+					<P id="65" n="DefaultAxisSpeed">40</P>
+					<P id="55" n="EndOfTravelLimitSetup">6</P>
+					<P id="22" n="FaultMask">1355165647</P>
+					<P id="44" n="FeedbackInput0">1</P>
+					<P id="46" n="FeedbackInput1">1</P>
+					<P id="390" n="FeedforwardAdvance">0.5</P>
+					<P id="463" n="FeedforwardFilter00CoeffD1">-1.564504</P>
+					<P id="464" n="FeedforwardFilter00CoeffD2">0.64366233</P>
+					<P id="460" n="FeedforwardFilter00CoeffN0">0.019789582</P>
+					<P id="461" n="FeedforwardFilter00CoeffN1">0.039579164</P>
+					<P id="462" n="FeedforwardFilter00CoeffN2">0.019789582</P>
+					<P id="499" n="FeedforwardFilterSetup">1</P>
+					<P id="7" n="FeedforwardGainAff">66.8</P>
+					<P id="496" n="FeedforwardGainNormalizationFactor">635607025.674287</P>
+					<P id="72" n="HomeRampRate">500</P>
+					<P id="70" n="HomeSpeed">40</P>
+					<P id="36" n="InPositionDistance">0.0025</P>
+					<P id="109" n="JoystickHighSpeed">80</P>
+					<P id="108" n="JoystickLowSpeed">40</P>
+					<P id="81" n="LimitDebounceDistance">5</P>
+					<P id="53" n="LimitDecelDistance">3.9</P>
+					<P id="35" n="MaxCurrentClamp">8.540925</P>
+					<P id="92" n="MaxJogSpeed">40</P>
+					<P id="205" n="MaxSpeedClamp">300</P>
+					<P id="500" n="MotorPolePitch">8</P>
+					<P id="37" n="MotorType">1</P>
+					<P id="28" n="PositionErrorThreshold">0.25</P>
+					<P id="501" n="PrimaryFeedbackResolution">10000</P>
+					<P id="43" n="PrimaryFeedbackType">1</P>
+					<P id="486" n="ServoLoopGainK">12.7</P>
+					<P id="484" n="ServoLoopGainKip">8.97</P>
+					<P id="487" n="ServoLoopGainKiv">17.9</P>
+					<P id="489" n="ServoLoopGainNormalizationFactor">635607.025674287</P>
+					<P id="32" n="VelocityErrorThreshold">30</P>
+				</Axis>
+				<Axis Index="3">
+					<P id="0" n="AxisName">ST04</P>
+				</Axis>
+				<Axis Index="4">
+					<P id="0" n="AxisName">ST05</P>
+				</Axis>
+				<Axis Index="5">
+					<P id="0" n="AxisName">ST06</P>
+				</Axis>
+				<Axis Index="6">
+					<P id="0" n="AxisName">ST07</P>
+				</Axis>
+				<Axis Index="7">
+					<P id="0" n="AxisName">ST08</P>
+				</Axis>
+				<Axis Index="8">
+					<P id="0" n="AxisName">ST09</P>
+				</Axis>
+				<Axis Index="9">
+					<P id="0" n="AxisName">ST10</P>
+				</Axis>
+				<Axis Index="10">
+					<P id="0" n="AxisName">ST11</P>
+				</Axis>
+				<Axis Index="11">
+					<P id="0" n="AxisName">u</P>
+				</Axis>
+			</Axes>
+			<Tasks />
+		</Parameters>
+	</Data>
+</File>

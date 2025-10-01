@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}My Personal Dashboard - Department Dashboard Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2>My Personal Dashboard</h2>
+                    {% if department %}
+                    <a href="{{ url_for('department', department_id=department.id) }}" class="btn btn-primary">
+                        View {{ department.name }} Department Dashboard
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h4 class="alert-heading">Welcome, {{ full_name if full_name else username }}!</h4>
+                        <p>Your personal dashboard is not set up yet.</p>
+                        <hr>
+                        {% if department %}
+                            <p>Your supervisor can create a personal dashboard for you using the Metrology Plot Sharing Tool.</p>
+                            <p>Once created, your personal metrics and KPIs will appear here.</p>
+                        {% else %}
+                            <p>You are not currently assigned to a department. Please contact an administrator to be assigned to a department.</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Quick Links</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-group">
+                                        {% if department %}
+                                        <li class="list-group-item">
+                                            <a href="{{ url_for('department', department_id=department.id) }}">
+                                                <i class="bi bi-building"></i> {{ department.name }} Department Dashboard
+                                            </a>
+                                        </li>
+                                        {% endif %}
+                                        <li class="list-group-item">
+                                            <a href="{{ url_for('index') }}">
+                                                <i class="bi bi-house"></i> Home
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Your Account</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Username:</strong> {{ current_user.username }}</p>
+                                    <p><strong>Email:</strong> {{ current_user.email }}</p>
+                                    <p><strong>Department:</strong> {% if department %}{{ department.name }}{% else %}None assigned{% endif %}</p>
+                                    <p><strong>Role:</strong> 
+                                        {% if current_user.is_admin %}
+                                            Administrator
+                                        {% elif current_user.is_supervisor %}
+                                            Supervisor
+                                        {% else %}
+                                            User
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+{% endblock %} 

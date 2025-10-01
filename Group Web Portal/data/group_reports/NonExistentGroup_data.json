@@ -1,0 +1,9 @@
+{
+    "groupName": "NonExistentGroup",
+    "fullTimeMembersInfo": {
+        "message": "Group 'NonExistentGroup' or its underlying criteria not found."
+    },
+    "allMembersInfo": {
+        "message": "Group 'NonExistentGroup' or its underlying criteria not found."
+    }
+}

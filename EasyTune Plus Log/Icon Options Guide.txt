@@ -1,0 +1,34 @@
+Windows Shortcut Icon Options
+==============================
+
+To change the icon in your .url files, modify the IconIndex number:
+
+Popular Icons from SHELL32.dll:
+- IconIndex=0   - Generic file
+- IconIndex=13  - Web/Internet globe 
+- IconIndex=165 - Chart/Graph (good for analysis)
+- IconIndex=220 - Document with chart
+- IconIndex=238 - Settings/Tools gear
+- IconIndex=16  - Desktop computer
+- IconIndex=18  - Network folder
+- IconIndex=43  - Light bulb (ideas/analysis)
+- IconIndex=137 - Magnifying glass (search/analysis)
+- IconIndex=168 - Bar chart
+- IconIndex=174 - Pie chart
+- IconIndex=210 - Calculator
+- IconIndex=315 - Performance meter
+
+Other System Icon Files:
+- %SystemRoot%\system32\imageres.dll (Windows Vista+ icons)
+- %SystemRoot%\system32\mmcndmgr.dll (Management icons)
+- %SystemRoot%\system32\netshell.dll (Network icons)
+
+Custom Icon:
+- IconFile=C:\Path\To\Your\Custom\Icon.ico
+- IconIndex=0
+
+Example Usage:
+[InternetShortcut]
+URL=http://10.1.253.59:8086
+IconFile=%SystemRoot%\system32\SHELL32.dll
+IconIndex=165

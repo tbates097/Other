@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Department Dashboard Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h1>
+            {{ title }}
+            {% if user and user.is_admin %}
+                <span class="badge bg-primary ms-2">Admin</span>
+            {% endif %}
+            {% if user and user.is_supervisor %}
+                <span class="badge bg-info ms-2">Supervisor</span>
+            {% endif %}
+        </h1>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">Back to Users</a>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                
+                <div class="mb-3">
+                    {{ form.username.label(class="form-label") }}
+                    {{ form.username(class="form-control") }}
+                    {% if form.username.errors %}
+                        <div class="text-danger">
+                            {% for error in form.username.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    {{ form.email.label(class="form-label") }}
+                    {{ form.email(class="form-control") }}
+                    {% if form.email.errors %}
+                        <div class="text-danger">
+                            {% for error in form.email.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    {{ form.department.label(class="form-label") }}
+                    {{ form.department(class="form-select") }}
+                    {% if form.department.errors %}
+                        <div class="text-danger">
+                            {% for error in form.department.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <small class="form-text text-muted">The department this user belongs to.</small>
+                </div>
+                
+                <!-- Debug output -->
+                <div class="alert alert-secondary">
+                    Form Mode: {% if not user %}New User Form{% else %}Edit User Form{% endif %}
+                </div>
+                
+                {% if not user %}
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control") }}
+                        {% if form.password.errors %}
+                            <div class="text-danger">
+                                {% for error in form.password.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.confirm_password.label(class="form-label") }}
+                        {{ form.confirm_password(class="form-control") }}
+                        {% if form.confirm_password.errors %}
+                            <div class="text-danger">
+                                {% for error in form.confirm_password.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form.reset_password(class="form-check-input") }}
+                            {{ form.reset_password.label(class="form-check-label") }}
+                            <small class="form-text text-muted d-block mt-1">
+                                If checked, the user will be required to set a new password on their next login.
+                                You will need to provide a temporary password below.
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div id="password-fields" style="display: none;">
+                        <div class="mb-3">
+                            {{ form.password.label(class="form-label") }}
+                            {{ form.password(class="form-control") }}
+                            {% if form.password.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.password.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.confirm_password.label(class="form-label") }}
+                            {{ form.confirm_password(class="form-control") }}
+                            {% if form.confirm_password.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.confirm_password.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        {{ form.is_supervisor(class="form-check-input") }}
+                        {{ form.is_supervisor.label(class="form-check-label") }}
+                        <small class="form-text text-muted d-block mt-1">Supervisors can manage content for their departments.</small>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        {{ form.is_admin(class="form-check-input") }}
+                        {{ form.is_admin.label(class="form-check-label") }}
+                        <small class="form-text text-muted d-block mt-1">Administrators have full access to manage departments, users, and dashboards.</small>
+                    </div>
+                </div>
+                
+                <div class="d-grid">
+                    {{ form.submit(class="btn btn-primary") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Show/hide password fields when reset password checkbox is clicked
+    document.addEventListener('DOMContentLoaded', function() {
+        const resetPasswordCheckbox = document.getElementById('reset_password');
+        const passwordFields = document.getElementById('password-fields');
+        
+        if (resetPasswordCheckbox && passwordFields) {
+            resetPasswordCheckbox.addEventListener('change', function() {
+                passwordFields.style.display = this.checked ? 'block' : 'none';
+            });
+        }
+    });
+</script>
+{% endblock %} 

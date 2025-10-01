@@ -1,0 +1,259 @@
+-- CTE 1: Gather base data
+WITH BaseData AS (
+  SELECT DISTINCT
+    t1.Products_StageSerialNumber AS Original_SerialNumber,
+    t1.Products_SalesOrderNumber AS Original_SalesOrder,
+    t1.Products_CustomIdentifier AS Original_CustomIdentifier,
+    t2.Condition_TestDateTime,
+    t2.CreatedDateTime,
+    t2.TestName,
+    REGEXP_REPLACE(LOWER(t2.Condition_UserName), r'[[:punct:] ]', '') AS Original_UserName,
+    t3.PartNum AS Epicor_PartNum,
+    t3.OrderNum AS Epicor_OrderNum_INT,
+    t3.Company AS Epicor_Company,
+    t3.JobNum AS Epicor_JobNum
+  FROM `warehouse-363320.Metrology.tests_Products` AS t1
+  JOIN `warehouse-363320.Metrology.tests` AS t2 ON t1._id = t2._id
+  LEFT JOIN `warehouse-363320.Epicor10Replication.JobProd` AS t3
+    ON REGEXP_EXTRACT(t1.Products_StageSerialNumber, r'\d{6}') = CAST(t3.JobNum AS STRING)
+  WHERE
+    REGEXP_REPLACE(LOWER(t2.Condition_UserName), r'[[:punct:] ]', '') IN @groupList
+    AND t2.Condition_TestDateTime >= TIMESTAMP(DATE '2025-01-01') 
+    AND t2.Condition_TestDateTime <= TIMESTAMP(DATE '2025-03-31')
+),
+-- CTE 2: Calculate the first occurrence timestamp for EACH TestName within EACH ORIGINAL SerialNumber
+TestNameFirstOccurrence AS (
+  SELECT *, MIN(Condition_TestDateTime) OVER (PARTITION BY Original_SerialNumber, TestName) AS FirstTimeThisTestAppeared
+  FROM BaseData
+),
+-- CTE 3: Calculate final metrics per ORIGINAL serial number
+SerialMetrics AS (
+  SELECT
+    Original_SerialNumber,
+    APPROX_TOP_COUNT(Original_UserName, 1)[SAFE_OFFSET(0)].value AS MostFrequent_UserName,
+    COUNT(DISTINCT Condition_TestDateTime) AS TotalTests,
+    COUNT(DISTINCT CASE WHEN Condition_TestDateTime > FirstTimeThisTestAppeared THEN Condition_TestDateTime ELSE NULL END) AS Retests,
+    MAX(Epicor_PartNum) AS Epicor_PartNum,
+    MAX(Epicor_OrderNum_INT) AS Epicor_OrderNum_INT,
+    MAX(Epicor_Company) AS Epicor_Company,
+    MAX(Original_CustomIdentifier) AS Original_CustomIdentifier,
+    MAX(Original_SalesOrder) AS Original_SalesOrder,
+    MAX(Epicor_JobNum) AS Epicor_JobNum
+  FROM TestNameFirstOccurrence
+  GROUP BY Original_SerialNumber
+),
+-- CTE 4: Get all JobNums for each OrderNum
+OrderJobNums AS (
+  SELECT
+    sm.Original_SerialNumber,
+    sm.Epicor_Company AS Company,
+    jp.OrderNum,
+    jp.JobNum AS Potential_LaborJobNum,
+    sm.MostFrequent_UserName AS Normalized_UserName
+  FROM SerialMetrics AS sm
+  LEFT JOIN `warehouse-363320.Epicor10Replication.JobProd` AS jp
+    ON IF(NULLIF(sm.Original_SalesOrder, '') IS NULL, 
+          REGEXP_EXTRACT(sm.Original_CustomIdentifier, r'\d{6}'), 
+          sm.Original_SalesOrder) = CAST(jp.OrderNum AS STRING)
+    AND sm.Epicor_Company = jp.Company
+),
+-- CTE 5: Find the JobNum with the most labor hours for this user
+UserLaborJobNum AS (
+  SELECT
+    oj.Original_SerialNumber,
+    oj.Company,
+    oj.OrderNum,
+    APPROX_TOP_COUNT(oj.Potential_LaborJobNum, 1)[SAFE_OFFSET(0)].value AS LaborJobNum,
+    oj.Normalized_UserName
+  FROM OrderJobNums AS oj
+  LEFT JOIN `warehouse-363320.Epicor10Replication.LaborDtl` AS t_labor
+    ON oj.Company = t_labor.Company
+    AND oj.Potential_LaborJobNum = t_labor.JobNum
+    AND oj.Normalized_UserName = REGEXP_REPLACE(LOWER(t_labor.ChangedBy), r'[[:punct:] ]', '')
+  GROUP BY 
+    oj.Original_SerialNumber,
+    oj.Company,
+    oj.OrderNum,
+    oj.Normalized_UserName
+),
+-- CTE 6: Get labor hours for the correct JobNum
+LaborHours AS (
+  SELECT
+    uj.Original_SerialNumber,
+    SUM(t_labor.LaborHrs) AS TotalLaborHours,
+    COUNT(t_labor.LaborHrs) AS LaborHoursCount
+  FROM UserLaborJobNum AS uj
+  LEFT JOIN `warehouse-363320.Epicor10Replication.LaborDtl` AS t_labor
+    ON uj.Company = t_labor.Company
+    AND uj.LaborJobNum = t_labor.JobNum
+    AND uj.Normalized_UserName = REGEXP_REPLACE(LOWER(t_labor.ChangedBy), r'[[:punct:] ]', '')
+  GROUP BY 
+    uj.Original_SerialNumber
+),
+-- CTE 7: Get invoice amount from InvcHead by SalesOrderNumber
+OrderInvoiceAmounts AS (
+  SELECT
+    COALESCE(sm.Original_SalesOrder, 
+             REGEXP_EXTRACT(sm.Original_CustomIdentifier, r'\d{6}')) AS OrderNumber,
+    MAX(ih.InvoiceAmt) AS InvoiceAmount
+  FROM SerialMetrics AS sm
+  LEFT JOIN `warehouse-363320.Epicor10Replication.InvcHead` AS ih
+    ON COALESCE(sm.Original_SalesOrder, 
+                REGEXP_EXTRACT(sm.Original_CustomIdentifier, r'\d{6}')) = CAST(ih.OrderNum AS STRING)
+    AND ih.Company = 'US'
+  GROUP BY 
+    COALESCE(sm.Original_SalesOrder, 
+             REGEXP_EXTRACT(sm.Original_CustomIdentifier, r'\d{6}'))
+),
+-- CTE 8: Calculate test durations and gaps for each serial number
+TestSequence AS (
+  SELECT
+    t1.Products_StageSerialNumber,
+    t2.Condition_TestDateTime,
+    t2.CreatedDateTime,
+    -- Get the next test start time for this serial number
+    LEAD(t2.Condition_TestDateTime) OVER (
+      PARTITION BY t1.Products_StageSerialNumber 
+      ORDER BY t2.Condition_TestDateTime
+    ) AS NextTestDateTime,
+    -- Calculate test duration
+    ABS(TIMESTAMP_DIFF(t2.CreatedDateTime, t2.Condition_TestDateTime, MINUTE)) AS TestDuration,
+    -- Calculate business hours test duration
+    CASE
+      WHEN EXTRACT(DAYOFWEEK FROM t2.Condition_TestDateTime) IN (1, 7) OR EXTRACT(DAYOFWEEK FROM t2.CreatedDateTime) IN (1, 7) THEN 0
+      WHEN TIME(t2.Condition_TestDateTime) > TIME(16,0,0) OR TIME(t2.CreatedDateTime) < TIME(7,0,0) THEN 0
+      ELSE ABS(TIMESTAMP_DIFF(t2.CreatedDateTime, t2.Condition_TestDateTime, MINUTE))
+    END AS BusinessTestDuration,
+    -- Calculate the gap to the next test in hours and minutes
+    TIMESTAMP_DIFF(
+      LEAD(t2.Condition_TestDateTime) OVER (PARTITION BY t1.Products_StageSerialNumber ORDER BY t2.Condition_TestDateTime),
+      t2.Condition_TestDateTime,
+      HOUR
+    ) AS GapToNextHours,
+    TIMESTAMP_DIFF(
+      LEAD(t2.Condition_TestDateTime) OVER (PARTITION BY t1.Products_StageSerialNumber ORDER BY t2.Condition_TestDateTime),
+      t2.Condition_TestDateTime,
+      MINUTE
+    ) AS GapToNextMinutes
+  FROM `warehouse-363320.Metrology.tests_Products` AS t1
+  JOIN `warehouse-363320.Metrology.tests` AS t2 ON t1._id = t2._id
+  WHERE
+    t2.Condition_TestDateTime >= TIMESTAMP(DATE '2025-01-01') 
+    AND t2.Condition_TestDateTime <= TIMESTAMP(DATE '2025-03-31')
+),
+
+TimeSpans AS (
+  SELECT
+    Products_StageSerialNumber,
+    MIN(Condition_TestDateTime) AS FirstTestDateTime,
+    MAX(Condition_TestDateTime) AS LastTestDateTime,
+    -- Calculate actual test time (sum of individual test durations)
+    SUM(TestDuration) AS ActualTestMinutes,
+    -- Gap calculations
+    SUM(CASE WHEN GapToNextHours IS NOT NULL THEN GapToNextHours ELSE 0 END) AS GapHours,
+    SUM(CASE WHEN GapToNextMinutes IS NOT NULL THEN GapToNextMinutes ELSE 0 END) AS GapMinutes,
+    -- Calculate total test duration (from first to last test)
+    TIMESTAMP_DIFF(
+      MAX(Condition_TestDateTime),
+      MIN(Condition_TestDateTime),
+      HOUR
+    ) AS TotalTestHours,
+    -- Replace TotalTestMinutes calculation with actual test time
+    SUM(TestDuration) AS TestMinutes,
+    -- Sum of business hours test durations
+    SUM(BusinessTestDuration) AS TotalTestMinutes
+  FROM TestSequence
+  GROUP BY Products_StageSerialNumber
+),
+
+-- New CTE to calculate business hours gaps between tests
+BusinessHourGaps AS (
+  SELECT 
+    ts.Products_StageSerialNumber,
+    ts.Condition_TestDateTime,
+    ts.NextTestDateTime,
+    ts.CreatedDateTime,
+    -- Calculate business hour gaps
+    CASE WHEN ts.NextTestDateTime IS NOT NULL THEN
+      -- Basic calculation for illustration - a full implementation would need complex business hour logic
+      -- This simplified version just counts minutes between test completion and next test start
+      -- that fall within business hours (M-F, 7am-4pm)
+      CASE
+        -- Skip weekends based on day of week (1=Sunday, 7=Saturday)
+        WHEN EXTRACT(DAYOFWEEK FROM ts.Condition_TestDateTime) IN (1, 7) 
+             OR EXTRACT(DAYOFWEEK FROM ts.NextTestDateTime) IN (1, 7) THEN 0
+        -- Only count hours between 7am and 4pm
+        WHEN TIME(ts.Condition_TestDateTime) > TIME(16, 0, 0) 
+             OR TIME(ts.NextTestDateTime) < TIME(7, 0, 0) THEN 0
+        ELSE
+          -- Simple gap calculation
+          ABS(TIMESTAMP_DIFF(ts.NextTestDateTime, ts.Condition_TestDateTime, MINUTE))
+      END
+    ELSE 0 END AS BusinessHourGap
+  FROM TestSequence ts
+),
+
+-- Calculate business hours between tests
+GapCalculations AS (
+  SELECT
+    Products_StageSerialNumber,
+    SUM(BusinessHourGap) AS BusinessHourGapMinutes
+  FROM BusinessHourGaps
+  GROUP BY Products_StageSerialNumber
+)
+
+-- Final SELECT: Combine results
+SELECT DISTINCT
+  sm.Original_SerialNumber AS StageSerialNumber,
+  sm.MostFrequent_UserName AS UserName,
+  sm.TotalTests,
+  sm.Retests,
+  sm.Epicor_PartNum AS PartNumber,
+  IF(NULLIF(sm.Original_SalesOrder, '') IS NULL, 
+     REGEXP_EXTRACT(sm.Original_CustomIdentifier, r'\d{6}'), 
+     sm.Original_SalesOrder) AS SalesOrderNumber,
+  lh.TotalLaborHours,
+  oia.InvoiceAmount,
+  -- Validation status (informational only)
+  CASE 
+    WHEN REGEXP_CONTAINS(sm.Original_SerialNumber, r'^\d{6}-\d{2}$') THEN 'Valid'
+    ELSE 'Invalid'
+  END AS SerialNumberStatus,
+  CASE 
+    WHEN sm.Original_SalesOrder IS NOT NULL THEN
+      CASE 
+        WHEN REGEXP_CONTAINS(sm.Original_SalesOrder, r'^6\d{5}$') THEN 'Valid'
+        ELSE 'Invalid'
+      END
+    ELSE
+      CASE 
+        WHEN REGEXP_CONTAINS(sm.Original_CustomIdentifier, r'^6\d{5}$') THEN 'Valid'
+        ELSE 'Invalid'
+      END
+  END AS OrderNumberSource,
+  CASE 
+    WHEN sm.Original_SalesOrder IS NOT NULL THEN 'SalesOrder'
+    ELSE 'CustomIdentifier'
+  END AS OrderNumberType,
+  -- Time span information
+  ts.FirstTestDateTime,
+  ts.LastTestDateTime,
+  ts.GapHours,
+  ts.GapMinutes,
+  ts.TotalTestHours,
+  ts.TestMinutes,
+  ts.TotalTestMinutes,
+  -- New calculated fields
+  gc.BusinessHourGapMinutes,
+  -- Add Condition_TestDateTime from BaseData
+  (SELECT MAX(Condition_TestDateTime) 
+   FROM BaseData bd 
+   WHERE bd.Original_SerialNumber = sm.Original_SerialNumber) AS Condition_TestDateTime
+FROM SerialMetrics AS sm
+LEFT JOIN LaborHours AS lh ON sm.Original_SerialNumber = lh.Original_SerialNumber
+LEFT JOIN OrderInvoiceAmounts AS oia 
+  ON COALESCE(sm.Original_SalesOrder, 
+              REGEXP_EXTRACT(sm.Original_CustomIdentifier, r'\d{6}')) = oia.OrderNumber
+LEFT JOIN TimeSpans AS ts ON sm.Original_SerialNumber = ts.Products_StageSerialNumber
+LEFT JOIN GapCalculations AS gc ON sm.Original_SerialNumber = gc.Products_StageSerialNumber
+ORDER BY Condition_TestDateTime;

@@ -1,0 +1,1477 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if dashboard_type == 'department' %}
+        {{ department.name }} - Dashboard Builder
+    {% else %}
+        {{ target_user.username }}'s Dashboard - Builder
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/material.min.css">
+<!-- Add Plotly JS for charts -->
+<script src="https://cdn.plot.ly/plotly-2.28.0.min.js"></script>
+<style>
+    .widget-panel {
+        height: calc(100vh - 220px);
+        overflow-y: auto;
+        border-right: 1px solid #dee2e6;
+    }
+    
+    .preview-panel {
+        height: calc(100vh - 220px);
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        padding: 15px;
+        background: #fff;
+    }
+    
+    .dashboard-toolbar {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+        padding: 10px;
+        margin-bottom: 15px;
+    }
+    
+    .widget-container {
+        min-height: 50px;
+        padding: 15px;
+        border: 1px dashed #ccc;
+        margin-bottom: 15px;
+    }
+    
+    .widget-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 5px;
+        position: relative;
+        z-index: 10;
+    }
+    
+    .widget-actions button {
+        margin-left: 5px;
+    }
+    
+    .widget-editor {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 600px;
+        background: #fff;
+        box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        overflow-y: auto;
+        padding: 20px;
+    }
+    
+    /* Chart container with loading state */
+    .chart-container {
+        position: relative;
+        width: 100%;
+        background: #f9f9f9;
+    }
+    
+    .chart-container iframe {
+        border: none;
+        width: 100%;
+        background: transparent;
+    }
+    
+    .chart-container .loading-indicator {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.8);
+    }
+    
+    .chart-container.loaded .loading-indicator {
+        display: none;
+    }
+    
+    /* For file browser */
+    .file-browser .breadcrumb-item {
+        cursor: pointer;
+    }
+    
+    .file-browser table tbody tr {
+        cursor: pointer;
+    }
+    
+    .file-browser table tbody tr:hover {
+        background-color: #f5f5f5;
+    }
+    
+    .chart-debug {
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin-top: 0.5rem;
+    }
+    
+    /* For the widget editor panel */
+    .widget-editor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .widget-editor-footer {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    /* CodeMirror custom styling */
+    .CodeMirror {
+        height: auto;
+        min-height: 100px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    /* Add these styles to match dashboard.html */
+    .tab-content {
+        padding: 1.5rem;
+        background-color: #fff;
+        border-radius: 0.5rem;
+    }
+
+    .dashboard-content {
+        animation: fadeIn 0.3s ease;
+    }
+
+    /* Chart container enhancements */
+    .chart-container {
+        border: none;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        width: 100% !important;
+    }
+
+    .chart-container iframe {
+        width: 100% !important;
+        border: none;
+        background: transparent;
+    }
+
+    .editable-content {
+        width: 100% !important;
+        margin-bottom: 1.5rem;
+    }
+
+    .editable-content .edit-buttons {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 100;
+        display: none;
+    }
+
+    .editable-content:hover .edit-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .text-widget {
+        background-color: white;
+        border-radius: 0.5rem;
+        padding: 1rem;
+    }
+
+    .text-widget-title {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--primary-color);
+    }
+
+    .text-content {
+        font-size: 1rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
+    }
+
+    .widget-controls {
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .text-widget:hover .widget-controls {
+        opacity: 1;
+    }
+
+    .image-widget {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .image-widget:hover .widget-controls {
+        opacity: 1;
+    }
+
+    .image-container {
+        position: relative;
+        width: 100%;
+        text-align: center;
+    }
+
+    .image-container img {
+        max-height: 500px;
+        object-fit: contain;
+    }
+
+    /* Ensure proper modal stacking */
+    .modal {
+        z-index: 1050;
+    }
+    
+    .modal-backdrop {
+        z-index: 1040;
+    }
+    
+    /* Prevent multiple backdrops from stacking */
+    .modal-backdrop + .modal-backdrop {
+        display: none;
+    }
+
+    .layout-option:hover {
+        opacity: 0.8;
+    }
+    
+    .layout-option .border {
+        border-radius: 4px;
+    }
+    
+    .column-container {
+        margin-bottom: 2rem;
+    }
+    
+    .column {
+        min-height: 100px;
+    }
+    
+    .column-content {
+        height: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+        <div class="row">
+        <div class="col">
+            <!-- Department Header Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="mb-0">{{ department.name }}</h3>
+        </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <p class="mb-0 opacity-75">{{ department.description or 'No description available' }}</p>
+                        <div>
+                            <button class="btn btn-success btn-sm me-2" id="addContentButton" data-bs-toggle="modal" data-bs-target="#contentTypeModal">
+                                <i class="bi bi-plus-circle"></i> Add Content
+                    </button>
+                            <button class="btn btn-primary btn-sm" id="saveButton">
+                                <i class="bi bi-save"></i> Save Changes
+                    </button>
+                    </div>
+                </div>
+                    </div>
+    </div>
+    
+            <!-- Dashboard Tabs Card -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- Tab Navigation -->
+                    <ul class="nav nav-tabs mb-4" id="departmentTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="metrics-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#metrics" type="button" role="tab">
+                                Metrics
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="reports-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#reports" type="button" role="tab">
+                                Reports
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="quality-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#quality" type="button" role="tab">
+                                Quality
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="departmentTabContent">
+                        <div class="tab-pane fade show active" id="metrics" role="tabpanel">
+                            <div class="dashboard-content" data-tab="metrics"></div>
+            </div>
+                        <div class="tab-pane fade" id="reports" role="tabpanel">
+                            <div class="dashboard-content" data-tab="reports"></div>
+        </div>
+                        <div class="tab-pane fade" id="quality" role="tabpanel">
+                            <div class="dashboard-content" data-tab="quality"></div>
+                    </div>
+                </div>
+                    </div>
+                        </div>
+                        </div>
+                            </div>
+                        </div>
+                        
+<!-- Content Type Selection Modal -->
+<div class="modal fade" id="contentTypeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Content</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <h6>Choose Layout:</h6>
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="layout-option" data-layout="single" style="cursor: pointer;">
+                            <div class="border p-2 text-center">
+                                <div class="bg-light p-3 mb-2">Full Width</div>
+                                <input type="radio" name="layout" value="single" checked> Single Column
+                                </div>
+                            </div>
+                        <div class="layout-option" data-layout="double" style="cursor: pointer;">
+                            <div class="border p-2 text-center">
+                                <div class="bg-light p-3 mb-2 d-flex">
+                                    <div class="flex-grow-1 border-end">Left</div>
+                                    <div class="flex-grow-1">Right</div>
+                                </div>
+                                <input type="radio" name="layout" value="double"> Two Columns
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h6>Choose Content Type:</h6>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" id="addImageBtn">
+                        <i class="bi bi-image"></i> Add Image
+                    </button>
+                    <button class="btn btn-outline-primary" id="addTextBtn">
+                        <i class="bi bi-file-text"></i> Add Text
+                    </button>
+                </div>
+                                </div>
+                            </div>
+            </div>
+            </div>
+            
+<!-- Text Editor Modal -->
+<div class="modal fade" id="textEditorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Text Content</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                            <div class="mb-3">
+                    <label for="textEditorTitle" class="form-label">Title (Optional)</label>
+                    <input type="text" class="form-control" id="textEditorTitle" placeholder="Enter title">
+                            </div>
+                            <div class="mb-3">
+                    <label for="textEditorContent" class="form-label">Content</label>
+                    <textarea id="textEditorContent" class="form-control" rows="10"></textarea>
+                            </div>
+                                                    </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveTextContent">Save</button>
+                                                </div>
+                                                </div>
+    </div>
+                        </div>
+    
+<!-- Image Upload Modal -->
+<div class="modal fade" id="imageUploadModal" tabindex="-1">
+    <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h5 class="modal-title">Add Image</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="imageTitle" class="form-label">Title (Optional)</label>
+                    <input type="text" class="form-control" id="imageTitle" placeholder="Enter image title">
+                    </div>
+                <div class="mb-3">
+                    <label for="imageUpload" class="form-label">Choose Image</label>
+                    <input type="file" class="form-control" id="imageUpload" accept="image/*">
+                    </div>
+                <div id="imagePreview" class="mt-3 text-center d-none">
+                    <img src="" alt="Preview" style="max-width: 100%; max-height: 300px;">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveImage">Upload Image</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section Header Modal -->
+<div class="modal fade" id="sectionHeaderModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Section Header</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="sectionTitle" class="form-label">Section Title</label>
+                    <input type="text" class="form-control" id="sectionTitle">
+                </div>
+                <div class="mb-3">
+                    <label for="sectionDescription" class="form-label">Description</label>
+                    <textarea class="form-control" id="sectionDescription" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveSectionHeader">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1060">
+    <div id="saveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <strong class="me-auto">Dashboard Builder</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div id="saveToastMessage" class="toast-body">
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            var dashboardData = {{ dashboard_data | tojson | safe }};
+            console.log('Initial dashboard data:', dashboardData);
+            console.log('Department ID:', {{ department.id | tojson | safe }});
+            console.log('Dashboard Type:', '{{ dashboard_type }}');
+            
+            // Initialize selectedLayout for new content
+            let selectedLayout = 'single';
+            
+            // If we have existing content, check their layouts
+            if (dashboardData.containerContent && dashboardData.containerContent.length > 0) {
+                // If widgets don't have layouts, set them based on the global layout
+                if (dashboardData.layout && dashboardData.layout.type) {
+                    dashboardData.containerContent.forEach(widget => {
+                        if (!widget.layout) {
+                            widget.layout = dashboardData.layout.type;
+                        }
+                    });
+                }
+                // Use the most recent widget's layout as the selected layout
+                selectedLayout = dashboardData.containerContent[dashboardData.containerContent.length - 1].layout || 'single';
+            }
+            
+            // Update radio buttons to match current layout
+            document.querySelectorAll('.layout-option input').forEach(input => {
+                input.checked = input.value === selectedLayout;
+            });
+            
+            // Remove the global layout setting as we're using per-widget layouts
+            delete dashboardData.layout;
+            
+            console.log('Using layout for new content:', selectedLayout);
+            
+            let currentTextContext = null;
+            let currentContainer = null;
+
+            // Function to render widgets in a tab
+            function renderTabWidgets(tabId) {
+                const container = document.querySelector(`[data-tab="${tabId}"]`);
+                if (!container) return;
+
+                // Clear the container
+                container.innerHTML = '';
+
+                // Get widgets for this tab
+                const tabData = dashboardData.tabs[tabId];
+                if (!tabData || !tabData.widgets) return;
+
+                // Render each widget with "Add Text" buttons
+                tabData.widgets.forEach((widget, index) => {
+                    // Add text button above
+                    container.appendChild(createAddTextButton('above', tabId, index));
+
+                    // Render the widget
+                    if (widget.type === 'plotly-chart') {
+                        const widgetDiv = document.createElement('div');
+                        widgetDiv.className = 'chart-container mb-4';
+                        widgetDiv.innerHTML = `
+                            <div class="widget-controls text-end mb-2">
+                                <button class="btn btn-outline-danger btn-sm delete-widget" 
+                                        data-tab="${tabId}" 
+                                        data-index="${index}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                </div>
+                            <iframe src="${widget.chartUrl}" 
+                                    style="width:100%; height:${widget.height}px; border:none;">
+                            </iframe>
+                        `;
+                        container.appendChild(widgetDiv);
+                    } else if (widget.type === 'text') {
+                        const widgetDiv = document.createElement('div');
+                        widgetDiv.className = 'text-widget mb-4';
+                        widgetDiv.innerHTML = `
+                            <div class="widget-controls text-end mb-2">
+                                <button class="btn btn-outline-primary btn-sm edit-text" 
+                                        data-tab="${tabId}" 
+                                        data-index="${index}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm delete-widget" 
+                                        data-tab="${tabId}" 
+                                        data-index="${index}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                </div>
+                            ${widget.title ? `<h4 class="text-widget-title mb-2">${widget.title}</h4>` : ''}
+                            <div class="text-content">${widget.content}</div>
+                        `;
+                        container.appendChild(widgetDiv);
+                    }
+
+                    // Add text button below
+                    container.appendChild(createAddTextButton('below', tabId, index));
+                });
+
+                // If no widgets exist, show a single "Add Text" button
+                if (!tabData.widgets || tabData.widgets.length === 0) {
+                    container.appendChild(createAddTextButton('here', tabId, 0));
+                }
+            }
+
+            // Initial render of the active tab
+            renderTabWidgets('metrics');
+
+            // Handle tab changes
+            const tabs = document.querySelectorAll('[data-bs-toggle="tab"]');
+            tabs.forEach(tab => {
+                tab.addEventListener('shown.bs.tab', function(event) {
+                    const tabId = event.target.id.replace('-tab', '');
+                    renderTabWidgets(tabId);
+                });
+            });
+
+            // Function to create an "Add Text" button
+            function createAddTextButton(position, tabId, widgetIndex) {
+                const buttonDiv = document.createElement('div');
+                buttonDiv.className = 'text-center my-3';
+                buttonDiv.innerHTML = `
+                    <button class="btn btn-outline-secondary btn-sm add-text-btn" 
+                            data-tab="${tabId}" 
+                            data-position="${position}" 
+                            data-widget-index="${widgetIndex}">
+                        <i class="bi bi-plus-circle"></i> Add Text ${position}
+                    </button>
+                `;
+                return buttonDiv;
+            }
+
+            // Handle "Add Text" button clicks in tabs
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.add-text-btn')) {
+                    const btn = e.target.closest('.add-text-btn');
+                    currentTextContext = {
+                        tabId: btn.dataset.tab,
+                        position: btn.dataset.position,
+                        widgetIndex: parseInt(btn.dataset.widgetIndex),
+                        isTabContent: true
+                    };
+                    
+                    // Clear previous content and show modal
+                    document.getElementById('textEditorTitle').value = '';
+                    document.getElementById('textEditorContent').value = '';
+                    const textModal = new bootstrap.Modal(document.getElementById('textEditorModal'));
+                    textModal.show();
+                }
+            });
+
+            // Update the layout selection handler to only affect new content
+            document.querySelectorAll('.layout-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const layout = this.dataset.layout;
+                    selectedLayout = layout;
+                    
+                    // Update radio buttons
+                    document.querySelectorAll('.layout-option input').forEach(input => {
+                        input.checked = input.value === layout;
+                    });
+                    
+                    // Don't recreate the container, just set the layout for new content
+                    console.log('Selected layout for new content:', layout);
+                });
+            });
+
+            // Update addImage function
+            document.getElementById('addImageBtn').addEventListener('click', function() {
+                const contentTypeModal = bootstrap.Modal.getInstance(document.getElementById('contentTypeModal'));
+                contentTypeModal.hide();
+                
+                // Clear and show image upload modal
+                document.getElementById('imageTitle').value = '';
+                document.getElementById('imageUpload').value = '';
+                document.getElementById('imagePreview').classList.add('d-none');
+                
+                const imageModal = new bootstrap.Modal(document.getElementById('imageUploadModal'));
+                imageModal.show();
+            });
+
+            // Update addText function
+            document.getElementById('addTextBtn').addEventListener('click', function() {
+                const contentTypeModal = bootstrap.Modal.getInstance(document.getElementById('contentTypeModal'));
+                contentTypeModal.hide();
+                
+                // Clear and show text editor modal
+                document.getElementById('textEditorTitle').value = '';
+                document.getElementById('textEditorContent').value = '';
+                
+                const textModal = new bootstrap.Modal(document.getElementById('textEditorModal'));
+                textModal.show();
+            });
+
+            // Save text content handler
+            document.getElementById('saveTextContent').addEventListener('click', function() {
+                if (!currentTextContext) return;
+
+                const title = document.getElementById('textEditorTitle').value.trim();
+                const content = document.getElementById('textEditorContent').value;
+                
+                const newTextWidget = {
+                    type: 'text',
+                    title: title,
+                    content: content
+                };
+
+                if (!currentTextContext.isTabContent) {
+                    // Add to Metrology card container
+                    addWidgetToContainer(newTextWidget);
+                } else {
+                    // Add to tab content
+                    if (!dashboardData.tabs[currentTextContext.tabId].widgets) {
+                        dashboardData.tabs[currentTextContext.tabId].widgets = [];
+                    }
+                    const widgets = dashboardData.tabs[currentTextContext.tabId].widgets;
+
+                    if (currentTextContext.position === 'above') {
+                        widgets.splice(currentTextContext.widgetIndex, 0, newTextWidget);
+                    } else if (currentTextContext.position === 'below') {
+                        widgets.splice(currentTextContext.widgetIndex + 1, 0, newTextWidget);
+                    } else {
+                        widgets.push(newTextWidget);
+                    }
+
+                    // Re-render the current tab
+                    renderTabWidgets(currentTextContext.tabId);
+                }
+
+                // Close modal and remove backdrop
+                const textModal = bootstrap.Modal.getInstance(document.getElementById('textEditorModal'));
+                textModal.hide();
+                
+                // Remove any lingering backdrops
+                document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                    backdrop.remove();
+                });
+                
+                currentTextContext = null;
+            });
+
+            // Function to add widget to container (Metrology card)
+            function addWidgetToContainer(widget) {
+                console.log('Adding widget to container:', widget);
+                
+                const container = document.querySelector('.card-body');
+                let targetContainer;
+
+                if (selectedLayout === 'double') {
+                    // Check if we already have a row for double layout
+                    let row = container.querySelector('.row');
+                    if (!row) {
+                        row = document.createElement('div');
+                        row.className = 'row';
+                        
+                        const col1 = document.createElement('div');
+                        col1.className = 'col-md-6';
+                        const col2 = document.createElement('div');
+                        col2.className = 'col-md-6';
+                        
+                        row.appendChild(col1);
+                        row.appendChild(col2);
+                        container.appendChild(row);
+                    }
+                    
+                    // Get columns and find the one with fewer widgets
+                    const columns = row.querySelectorAll('.col-md-6');
+                    targetContainer = columns[0].children.length <= columns[1].children.length ? columns[0] : columns[1];
+                } else {
+                    targetContainer = container;
+                }
+                
+                const widgetDiv = document.createElement('div');
+                widgetDiv.className = widget.type === 'text' ? 'text-widget mb-4' : 'image-widget mb-4';
+                
+                if (widget.type === 'image') {
+                    widgetDiv.innerHTML = `
+                        <div class="widget-controls text-end mb-2">
+                            <button type="button" class="btn btn-outline-danger btn-sm delete-widget">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        ${widget.title ? `<h4 class="image-widget-title mb-2">${widget.title}</h4>` : ''}
+                        <div class="image-container">
+                            <img src="${widget.url}" alt="${widget.title || 'Uploaded image'}" 
+                                 class="img-fluid rounded" style="max-width: 100%;">
+                        </div>
+                    `;
+                }
+                
+                targetContainer.appendChild(widgetDiv);
+                
+                // Add to dashboardData
+                if (!dashboardData.containerContent) {
+                    dashboardData.containerContent = [];
+                }
+                dashboardData.containerContent.push(widget);
+            }
+
+            // Image Preview Handler
+            document.getElementById('imageUpload').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const preview = document.getElementById('imagePreview');
+                        preview.querySelector('img').src = e.target.result;
+                        preview.classList.remove('d-none');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Image upload handler
+            document.getElementById('saveImage').addEventListener('click', async function() {
+                const imageFile = document.getElementById('imageUpload').files[0];
+                const imageTitle = document.getElementById('imageTitle').value.trim();
+                
+                if (!imageFile) {
+                    alert('Please select an image to upload');
+                    return;
+                }
+
+                try {
+                    const formData = new FormData();
+                    formData.append('image', imageFile);
+                    formData.append('title', imageTitle);
+                    
+                    // Get CSRF token from meta tag
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                    const response = await fetch('{{ url_for("upload_image") }}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || 'Upload failed');
+                    }
+                    
+                    const result = await response.json();
+                    
+                    // Create image widget
+                    const imageWidget = {
+                        type: 'image',
+                        title: imageTitle,
+                        url: result.url,
+                        layout: selectedLayout
+                    };
+
+                    // Add to container
+                    addWidgetToContainer(imageWidget);
+
+                    // Close modal and remove backdrop
+                    const imageModal = bootstrap.Modal.getInstance(document.getElementById('imageUploadModal'));
+                    imageModal.hide();
+                    
+                    // Remove any lingering backdrops
+                    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                        backdrop.remove();
+                    });
+
+                } catch (error) {
+                    console.error('Error uploading image:', error);
+                    alert('Failed to upload image: ' + error.message);
+                }
+            });
+
+            // Update the delete handler to properly remove from dashboardData
+            document.addEventListener('click', function(e) {
+                const deleteBtn = e.target.closest('.delete-widget');
+                if (!deleteBtn) return;
+                
+                    console.log('Delete button clicked');
+                    
+                    const containerWidget = deleteBtn.closest('.image-widget, .text-widget');
+                if (!containerWidget) return;
+                
+                        console.log('Found container widget:', containerWidget);
+                        
+                        // Get widget info
+                        const widgetTitle = containerWidget.querySelector('h4')?.textContent;
+                        const widgetImg = containerWidget.querySelector('img');
+                        let widgetUrl = widgetImg?.src;
+                        
+                        // Convert absolute URL to relative URL for comparison
+                        if (widgetUrl) {
+                    try {
+                        widgetUrl = new URL(widgetUrl).pathname;
+                    } catch (error) {
+                        console.error('Error parsing URL:', error);
+                    }
+                        }
+                        
+                        console.log('Widget to delete:', { title: widgetTitle, url: widgetUrl });
+                        
+                // Remove from DOM
+                containerWidget.remove();
+                
+                // Remove from dashboardData
+                if (dashboardData.containerContent) {
+                        const widgetIndex = dashboardData.containerContent.findIndex(w => 
+                        (w.title === widgetTitle || (!w.title && !widgetTitle)) && 
+                        (w.url === widgetUrl || (!w.url && !widgetUrl))
+                        );
+                        
+                    if (widgetIndex > -1) {
+                            dashboardData.containerContent.splice(widgetIndex, 1);
+                        console.log('Widget removed from data, new containerContent:', dashboardData.containerContent);
+                    }
+                }
+            });
+
+            // Add edit functionality for text widgets
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.edit-text')) {
+                    const btn = e.target.closest('.edit-text');
+                    const tabId = btn.dataset.tab;
+                    const index = parseInt(btn.dataset.index);
+                    const widget = dashboardData.tabs[tabId].widgets[index];
+
+                    // Set up the edit context
+                    currentTextContext = {
+                        tabId: tabId,
+                        index: index,
+                        isEdit: true
+                    };
+
+                    // Populate the modal with existing content
+                    document.getElementById('textEditorTitle').value = widget.title || '';
+                    document.getElementById('textEditorContent').value = widget.content || '';
+
+                    // Show the modal
+                    const textModal = new bootstrap.Modal(document.getElementById('textEditorModal'));
+                    textModal.show();
+                }
+            });
+
+            // Add Content Button Handler
+            const addContentButton = document.getElementById('addContentButton');
+            if (addContentButton) {
+                addContentButton.addEventListener('click', function(e) {
+                    const headerCard = e.target.closest('.card');
+                    currentContainer = headerCard.querySelector('.card-body');
+                    
+                    const contentTypeModal = new bootstrap.Modal(document.getElementById('contentTypeModal'));
+                    contentTypeModal.show();
+                });
+            }
+
+            // Add this function to track container content
+            function initializeDashboardData() {
+                if (!dashboardData.containerContent) {
+                    dashboardData.containerContent = [];
+                }
+            }
+
+            // Add this function at the top level
+            function attachSaveButtonHandler(saveButton) {
+                // Remove any existing click listeners
+                const newSaveBtn = saveButton.cloneNode(true);
+                saveButton.parentNode.replaceChild(newSaveBtn, saveButton);
+                
+                newSaveBtn.addEventListener('click', async function() {
+                    try {
+                        newSaveBtn.disabled = true;
+                        newSaveBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
+
+                        // Make sure we don't have a global layout
+                        delete dashboardData.layout;
+
+                        // Ensure all widgets have a layout
+                        if (dashboardData.containerContent) {
+                            dashboardData.containerContent.forEach(widget => {
+                                if (!widget.layout) {
+                                    widget.layout = selectedLayout;
+                                }
+                            });
+                        }
+
+                        console.log('Saving dashboard data:', dashboardData);
+
+                        const response = await fetch('{{ url_for("save_dashboard") }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            },
+                            body: JSON.stringify({
+                                dashboard_type: '{{ dashboard_type }}',
+                                identifier: {% if dashboard_type == 'user' %}{{ target_user.id }}{% else %}{{ department.id | tojson | safe }}{% endif %},
+                                content: dashboardData
+                            })
+                        });
+
+                        if (!response.ok) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.error || 'Failed to save dashboard');
+                        }
+
+                        // Show success message
+                        const toast = new bootstrap.Toast(document.getElementById('saveToast'));
+                        document.getElementById('saveToastMessage').textContent = 'Dashboard saved successfully!';
+                        document.getElementById('saveToastMessage').className = 'toast-body text-success';
+                        toast.show();
+
+                    } catch (error) {
+                        console.error('Error saving dashboard:', error);
+                        const toast = new bootstrap.Toast(document.getElementById('saveToast'));
+                        document.getElementById('saveToastMessage').textContent = 'Error saving dashboard: ' + error.message;
+                        document.getElementById('saveToastMessage').className = 'toast-body text-danger';
+                        toast.show();
+                    } finally {
+                        newSaveBtn.disabled = false;
+                        newSaveBtn.innerHTML = '<i class="bi bi-save"></i> Save Changes';
+                    }
+                });
+                
+                return newSaveBtn;
+            }
+
+            // Update the reattachToolbarListeners function
+            function reattachToolbarListeners(container) {
+                // Add Content button listener
+                const addContentButton = container.querySelector('#addContentButton');
+                if (addContentButton) {
+                    const newAddBtn = addContentButton.cloneNode(true);
+                    addContentButton.parentNode.replaceChild(newAddBtn, addContentButton);
+                    newAddBtn.addEventListener('click', function(e) {
+                        const headerCard = e.target.closest('.card');
+                        currentContainer = headerCard.querySelector('.card-body');
+                        const contentTypeModal = new bootstrap.Modal(document.getElementById('contentTypeModal'));
+                        contentTypeModal.show();
+                    });
+                }
+
+                // Save button listener
+                const saveButton = container.querySelector('#saveButton');
+                if (saveButton) {
+                    attachSaveButtonHandler(saveButton);
+                }
+            }
+
+            // Remove the existing save button event listener code and replace with this:
+            const initialSaveButton = document.getElementById('saveButton');
+            if (initialSaveButton) {
+                attachSaveButtonHandler(initialSaveButton);
+            }
+
+            // Update the loadExistingContainerContent function
+            function loadExistingContainerContent() {
+                if (!dashboardData.containerContent || dashboardData.containerContent.length === 0) {
+                    return;
+                }
+
+                const container = document.querySelector('.card-body');
+                
+                // Save the toolbar before clearing content
+                const toolbar = container.querySelector('.d-flex.justify-content-between.align-items-center');
+                
+                // Clear existing content but preserve toolbar HTML
+                container.innerHTML = '';
+                
+                // Restore toolbar at the top
+                if (toolbar) {
+                    container.appendChild(toolbar.cloneNode(true));
+                    
+                    // Reattach event listeners to the cloned toolbar
+                    reattachToolbarListeners(container);
+                } else {
+                    // If toolbar doesn't exist, recreate it
+                    const toolbarHtml = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <p class="mb-0 opacity-75">${dashboardData.description || ''}</p>
+                            <div>
+                                <button class="btn btn-success btn-sm me-2" id="addContentButton" data-bs-toggle="modal" data-bs-target="#contentTypeModal">
+                                    <i class="bi bi-plus-circle"></i> Add Content
+                                </button>
+                                <button class="btn btn-primary btn-sm" id="saveButton">
+                                    <i class="bi bi-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    const toolbarDiv = document.createElement('div');
+                    toolbarDiv.innerHTML = toolbarHtml;
+                    container.appendChild(toolbarDiv.firstChild);
+                    
+                    // Attach event listeners to the new toolbar
+                    reattachToolbarListeners(container);
+                }
+
+                let currentLayout = null;
+                let currentSection = null;
+                let sectionStartIndices = new Map();
+
+                dashboardData.containerContent.forEach((widget, index) => {
+                    // Create new section if layout changes or we don't have a section yet
+                    if (widget.layout !== currentLayout || !currentSection) {
+                        currentLayout = widget.layout;
+                        sectionStartIndices.set(currentLayout, index); // Store the starting index for this layout section
+                        
+                        currentSection = document.createElement('div');
+                        currentSection.className = 'layout-section mb-4';
+                        currentSection.dataset.layout = currentLayout; // Add layout type to section element
+                        container.appendChild(currentSection);
+
+                        // Add "Add Header" button at the top of the section
+                        const headerButton = document.createElement('button');
+                        headerButton.className = 'btn btn-outline-secondary btn-sm mb-3';
+                        headerButton.innerHTML = '<i class="bi bi-plus-circle"></i> Add Section Header';
+                        headerButton.dataset.layout = currentLayout; // Store layout type in button
+                        headerButton.onclick = function() {
+                            const targetLayout = this.dataset.layout;
+                            const sectionStartIndex = sectionStartIndices.get(targetLayout);
+                            
+                            // Store context for the current section
+                            currentTextContext = {
+                                type: 'section-header',
+                                layout: targetLayout,
+                                sectionStartIndex: sectionStartIndex
+                            };
+                            
+                            // Clear any existing values
+                            document.getElementById('sectionTitle').value = '';
+                            document.getElementById('sectionDescription').value = '';
+                            
+                            const headerModal = new bootstrap.Modal(document.getElementById('sectionHeaderModal'));
+                            headerModal.show();
+                        };
+                        currentSection.appendChild(headerButton);
+
+                        // Add existing header if it exists
+                        if (widget.sectionHeader) {
+                            const headerDiv = document.createElement('div');
+                            headerDiv.className = 'section-header mb-4';
+                            headerDiv.innerHTML = `
+                                ${widget.sectionHeader.title ? `<h3 class="section-title">${widget.sectionHeader.title}</h3>` : ''}
+                                ${widget.sectionHeader.description ? `<p class="section-description">${widget.sectionHeader.description}</p>` : ''}
+                                <div class="section-controls">
+                                    <button class="btn btn-outline-primary btn-sm edit-header" data-layout="${currentLayout}">
+                                        <i class="bi bi-pencil"></i> Edit Header
+                                    </button>
+                                </div>
+                            `;
+                            currentSection.appendChild(headerDiv);
+                        }
+
+                        // Create column structure based on layout
+                        if (currentLayout === 'double') {
+                            const rowDiv = document.createElement('div');
+                            rowDiv.className = 'row';
+                            
+                            const col1 = document.createElement('div');
+                            col1.className = 'col-md-6';
+                            col1.dataset.column = 'left';
+                            
+                            const col2 = document.createElement('div');
+                            col2.className = 'col-md-6';
+                            col2.dataset.column = 'right';
+                            
+                            rowDiv.appendChild(col1);
+                            rowDiv.appendChild(col2);
+                            currentSection.appendChild(rowDiv);
+                        }
+                    }
+
+                    // Create and add the widget
+                    const widgetDiv = createWidgetElement(widget);
+                    
+                    if (currentLayout === 'double') {
+                        // Get the columns in the current section
+                        const columns = currentSection.querySelectorAll('.col-md-6');
+                        // Add to the column with fewer widgets
+                        const targetColumn = columns[0].children.length <= columns[1].children.length ? 
+                            columns[0] : columns[1];
+                        targetColumn.appendChild(widgetDiv);
+                    } else {
+                        // For single column, append directly to the section
+                        currentSection.appendChild(widgetDiv);
+                    }
+                });
+
+                // Add event listeners for header editing
+                container.querySelectorAll('.edit-header').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const layout = this.dataset.layout;
+                        const headerDiv = this.closest('.section-header');
+                        const title = headerDiv.querySelector('.section-title')?.textContent || '';
+                        const description = headerDiv.querySelector('.section-description')?.textContent || '';
+
+                        // Set up the edit context
+                        currentTextContext = {
+                            type: 'section-header',
+                            layout: layout,
+                            element: headerDiv
+                        };
+
+                        // Populate the modal
+                        document.getElementById('sectionTitle').value = title;
+                        document.getElementById('sectionDescription').value = description;
+
+                        // Show the modal
+                        const headerModal = new bootstrap.Modal(document.getElementById('sectionHeaderModal'));
+                        headerModal.show();
+                    });
+                });
+            }
+
+            // Helper function to attach event listeners to toolbar buttons
+            function reattachToolbarListeners(container) {
+                // Add Content button listener
+                const addContentButton = container.querySelector('#addContentButton');
+                if (addContentButton) {
+                    const newAddBtn = addContentButton.cloneNode(true);
+                    addContentButton.parentNode.replaceChild(newAddBtn, addContentButton);
+                    newAddBtn.addEventListener('click', function(e) {
+                        const headerCard = e.target.closest('.card');
+                        currentContainer = headerCard.querySelector('.card-body');
+                        const contentTypeModal = new bootstrap.Modal(document.getElementById('contentTypeModal'));
+                        contentTypeModal.show();
+                    });
+                }
+
+                // Save button listener
+                const saveButton = container.querySelector('#saveButton');
+                if (saveButton) {
+                    attachSaveButtonHandler(saveButton);
+                }
+            }
+
+            // Helper function to create widget elements
+            function createWidgetElement(widget) {
+                        const widgetDiv = document.createElement('div');
+                        widgetDiv.className = widget.type === 'text' ? 'text-widget mb-4' : 'image-widget mb-4';
+                        
+                        if (widget.type === 'image') {
+                            widgetDiv.innerHTML = `
+                                <div class="widget-controls text-end mb-2">
+                                    <button class="btn btn-outline-danger btn-sm delete-widget">
+                                        <i class="bi bi-trash"></i>
+                            </button>
+                                </div>
+                                ${widget.title ? `<h4 class="image-widget-title mb-2">${widget.title}</h4>` : ''}
+                                <div class="image-container">
+                                    <img src="${widget.url}" alt="${widget.title || 'Uploaded image'}" 
+                                         class="img-fluid rounded" style="max-width: 100%;">
+                    </div>
+                `;
+            }
+                return widgetDiv;
+            }
+
+            // Call this after initializing dashboardData
+            loadExistingContainerContent();
+
+            // Add this function to create the column container
+            function createColumnContainer() {
+                const container = document.createElement('div');
+                container.className = 'card-body';
+                
+                // Instead of copying innerHTML, move the actual toolbar element
+                const existingToolbar = document.querySelector('.card-body .d-flex');
+                if (existingToolbar) {
+                    const toolbarSection = document.createElement('div');
+                    toolbarSection.className = 'toolbar-section mb-4';
+                    toolbarSection.appendChild(existingToolbar.cloneNode(true));
+                    container.appendChild(toolbarSection);
+                    
+                    // Re-attach event listeners to the new buttons
+                    const newAddContentBtn = toolbarSection.querySelector('#addContentButton');
+                    const newSaveBtn = toolbarSection.querySelector('#saveButton');
+                    
+                    if (newAddContentBtn) {
+                        newAddContentBtn.addEventListener('click', function(e) {
+                            const headerCard = e.target.closest('.card');
+                            currentContainer = headerCard.querySelector('.card-body');
+                            const contentTypeModal = new bootstrap.Modal(document.getElementById('contentTypeModal'));
+                            contentTypeModal.show();
+                        });
+                    }
+                    
+                    if (newSaveBtn) {
+                        newSaveBtn.addEventListener('click', async function() {
+                            try {
+                                const saveButton = this;
+                                saveButton.disabled = true;
+                                saveButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
+
+                                const response = await fetch('{{ url_for("save_dashboard") }}', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                    },
+                                    body: JSON.stringify({
+                                        dashboard_type: '{{ dashboard_type }}',
+                                        identifier: {% if dashboard_type == 'user' %}{{ target_user.id }}{% else %}{{ department.id | tojson | safe }}{% endif %},
+                                        content: dashboardData
+                                    })
+                                });
+
+                                if (!response.ok) {
+                                    const errorData = await response.json();
+                                    throw new Error(errorData.error || 'Failed to save dashboard');
+                                }
+
+                                // Show success message
+                                const toast = new bootstrap.Toast(document.getElementById('saveToast'));
+                                document.getElementById('saveToastMessage').textContent = 'Dashboard saved successfully!';
+                                document.getElementById('saveToastMessage').className = 'toast-body text-success';
+                                toast.show();
+
+                            } catch (error) {
+                                console.error('Error saving dashboard:', error);
+                                const toast = new bootstrap.Toast(document.getElementById('saveToast'));
+                                document.getElementById('saveToastMessage').textContent = 'Error saving dashboard: ' + error.message;
+                                document.getElementById('saveToastMessage').className = 'toast-body text-danger';
+                                toast.show();
+                            } finally {
+                                saveButton.disabled = false;
+                                saveButton.innerHTML = '<i class="bi bi-save"></i> Save Changes';
+                            }
+                        });
+                    }
+                }
+                
+                // Create the content section
+                const contentSection = document.createElement('div');
+                contentSection.className = 'row content-section';
+                
+                if (selectedLayout === 'double') {
+                    contentSection.innerHTML = `
+                        <div class="col-md-6 left-column">
+                            <div class="border rounded p-3">
+                                <div class="widget-container" data-column="left"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 right-column">
+                            <div class="border rounded p-3">
+                                <div class="widget-container" data-column="right"></div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    contentSection.innerHTML = `
+                        <div class="col-12">
+                            <div class="widget-container" data-column="single"></div>
+                        </div>
+                    `;
+                }
+                
+                container.appendChild(contentSection);
+                return container;
+            }
+
+            // Modify the existing addImage and addText functions
+            async function addImage() {
+                const container = createColumnContainer();
+                currentContainer.appendChild(container);
+                
+                // Show file upload modal
+                const uploadModal = new bootstrap.Modal(document.getElementById('uploadModal'));
+                uploadModal.show();
+                
+                // Update the file upload handler to work with columns
+                document.getElementById('uploadForm').onsubmit = async function(e) {
+                    e.preventDefault();
+                    // ... existing upload logic ...
+                    
+                    const imageWidget = {
+                        type: 'image',
+                        title: title,
+                        url: response.url,
+                        layout: selectedLayout
+                    };
+                    
+                    // Add the image to the appropriate column
+                    if (selectedLayout === 'double') {
+                        // For two columns, you might want to ask which column or default to left
+                        const leftColumn = container.querySelector('[data-column="left"] .column-content');
+                        addWidgetToContainer(imageWidget);
+                    } else {
+                        const fullColumn = container.querySelector('[data-column="single"] .column-content');
+                        addWidgetToContainer(imageWidget);
+                    }
+                    
+                    uploadModal.hide();
+                };
+            }
+
+            function addText() {
+                const container = createColumnContainer();
+                currentContainer.appendChild(container);
+                
+                const textWidget = {
+                    type: 'text',
+                    content: '',
+                    layout: selectedLayout
+                };
+                
+                if (selectedLayout === 'double') {
+                    // For two columns, you might want to ask which column or default to left
+                    const leftColumn = container.querySelector('[data-column="left"] .column-content');
+                    addWidgetToContainer(textWidget);
+                } else {
+                    const fullColumn = container.querySelector('[data-column="single"] .column-content');
+                    addWidgetToContainer(textWidget);
+                }
+                
+                // Show text editor modal
+                editText(textWidget);
+            }
+
+            // Add these event listeners for all modal close buttons and cancel buttons
+            document.querySelectorAll('[data-bs-dismiss="modal"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove all modal backdrops
+                    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                        backdrop.remove();
+                    });
+                    // Remove modal-open class from body
+                    document.body.classList.remove('modal-open');
+                    // Remove inline styles from body
+                    document.body.style.removeProperty('padding-right');
+                    document.body.style.removeProperty('overflow');
+                });
+            });
+
+            // Also handle the Escape key
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    // Remove all modal backdrops
+                    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                        backdrop.remove();
+                    });
+                    // Remove modal-open class from body
+                    document.body.classList.remove('modal-open');
+                    // Remove inline styles from body
+                    document.body.style.removeProperty('padding-right');
+                    document.body.style.removeProperty('overflow');
+                }
+            });
+
+            // Update the section header save handler
+            document.getElementById('saveSectionHeader').addEventListener('click', function() {
+                const title = document.getElementById('sectionTitle').value.trim();
+                const description = document.getElementById('sectionDescription').value.trim();
+                
+                if (currentTextContext && currentTextContext.type === 'section-header') {
+                    // Use the stored section start index to find the correct widget
+                    const sectionStartIndex = currentTextContext.sectionStartIndex;
+                    
+                    if (sectionStartIndex !== undefined && sectionStartIndex > -1) {
+                        // Add header to the first widget of the correct section
+                        dashboardData.containerContent[sectionStartIndex].sectionHeader = {
+                            title: title,
+                            description: description
+                        };
+                        
+                        // Refresh the display
+            loadExistingContainerContent();
+                    }
+                }
+                
+                // Close modal
+                const headerModal = bootstrap.Modal.getInstance(document.getElementById('sectionHeaderModal'));
+                headerModal.hide();
+                
+                // Remove backdrop
+                document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                    backdrop.remove();
+                });
+            });
+
+        } catch (e) {
+            console.error('Error processing dashboard data:', e);
+        }
+    });
+</script>
+
+<!-- Toast Notification -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1060">
+    <div id="saveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <strong class="me-auto">Dashboard Builder</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div id="saveToastMessage" class="toast-body">
+        </div>
+    </div>
+</div>
+{% endblock %}

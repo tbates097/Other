@@ -1,0 +1,269 @@
+{
+  "title": "Metrology Department Dashboard",
+  "description": "This dashboard contains metrics and information for the Metrology department.",
+  "tabs": {
+    "metrics": {
+      "title": "Metrics",
+      "widgets": [
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Job Count Analysis",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/job_count_analysis_latest.html",
+          "height": 1000,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Serial Number Analysis",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/serial_number_analysis_latest.html",
+          "height": 800,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Serial Number Time Analysis",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/serial_number_time_latest.html",
+          "height": 800,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Serial Number Moving Average",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/serial_number_moving_avg_latest.html",
+          "height": 800,
+          "code": "",
+          "_isNetworkPath": false
+        }
+      ]
+    },
+    "quality": {
+      "title": "Quality",
+      "widgets": [
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "OOB Records",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/oob_analysis_latest.html",
+          "height": 400,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "OOB Records",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/oob_analysis_latest.html",
+          "height": 400,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "PRD Records",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/prd_analysis_latest.html",
+          "height": 400,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "PRD Records",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/prd_analysis_latest.html",
+          "height": 400,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "OOB Trend Analysis",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/oob_trend_analysis_latest.html",
+          "height": 1000,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "PRD Trend Analysis",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/prd_trend_analysis_latest.html",
+          "height": 1000,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "All Employees OOB Records",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/dep_oob_latest.html",
+          "height": 600,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "All Employees PRD Records",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/dep_prd_latest.html",
+          "height": 600,
+          "code": "",
+          "_isNetworkPath": false
+        }
+      ]
+    },
+    "reports": {
+      "title": "Reports",
+      "widgets": [
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Efficiency Analysis",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/efficiency_analysis_latest.html",
+          "height": 800,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Indirect Hours Analysis",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/indirect_hours_latest.html",
+          "height": 600,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Card Access Analysis",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/emp_card_data_latest.html",
+          "height": 400,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Card Access Analysis",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/emp_card_data_latest.html",
+          "height": 400,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "All Employees Card Access",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/card_data_latest.html",
+          "height": 600,
+          "code": "",
+          "_isNetworkPath": false
+        }
+      ]
+    },
+    "training": {
+      "title": "Training",
+      "widgets": [
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Individual Training Progress - Computer & Information Skill",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/INDIVIDUAL_Computer_and_Information_Skill_latest.html",
+          "height": 500,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Individual Training Progress - Product Skills",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/INDIVIDUAL_Product_Skills_latest.html",
+          "height": 500,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Individual Training Progress - SUMMARY",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/INDIVIDUAL_SUMMARY_latest.html",
+          "height": 500,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Individual Training Progress - System Hook Up Skill",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/INDIVIDUAL_System_Hook_Up_Skill_latest.html",
+          "height": 500,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301996",
+          "title": "Individual Training Progress - Tool Skills",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/INDIVIDUAL_Tool_Skills_latest.html",
+          "height": 700,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301997",
+          "title": "Department Skills Matrix - Computer & Information Skill",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/DEPARTMENT_Computer_and_Information_Skill_latest.html",
+          "height": 750,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301997",
+          "title": "Department Skills Matrix - Product Skills",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/DEPARTMENT_Product_Skills_latest.html",
+          "height": 750,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301997",
+          "title": "Department Skills Matrix - SUMMARY",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/DEPARTMENT_SUMMARY_latest.html",
+          "height": 750,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301997",
+          "title": "Department Skills Matrix - System Hook Up Skill",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/DEPARTMENT_System_Hook_Up_Skill_latest.html",
+          "height": 750,
+          "code": "",
+          "_isNetworkPath": false
+        },
+        {
+          "type": "plotly-chart",
+          "id": "widget-1753298301997",
+          "title": "Department Skills Matrix - Tool Skills",
+          "chartUrl": "/dashboards/static/charts/met/users/tleader/DEPARTMENT_Tool_Skills_latest.html",
+          "height": 1150,
+          "code": "",
+          "_isNetworkPath": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>{{ title }}</title>
+    <!-- jQuery library for iframe scaling -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
+    <script>
+    // Simplified and standardized chart scaling function
+    $(function() {
+        // Only target specific Google chart frames to avoid scaling everything
+        $(".google-chart-wrapper").each(function() {
+            var $wrap = $(this);
+            var $iframe = $wrap.find('iframe');
+            
+            function scaleChart(){
+                // Get wrapper dimensions
+                var wrapWidth = $wrap.width();
+                var wrapHeight = $wrap.height();
+                
+                // Default dimensions if we can't detect them
+                var childWidth = 1000;  // Updated from 900px to 1000px to match config
+                var childHeight = 700; // Default base height
+                
+                // Calculate scale factors - never scale up beyond 1.5x to maintain quality
+                var wScale = Math.min(wrapWidth / childWidth, 1.5);
+                var hScale = Math.min(wrapHeight / childHeight, 1.5);
+                var scale = Math.min(wScale, hScale);
+                
+                // Apply scaling transformation
+                $iframe.css({
+                    "transform": "scale(" + scale + ")",
+                    "transform-origin": "0 0",
+                    "width": childWidth + "px",
+                    "height": childHeight + "px"
+                });
+                
+                console.log("Chart scaled: " + scale.toFixed(2) + "x");
+            }
+            
+            // Handle iframe load event to check actual dimensions
+            $iframe.on('load', function() {
+                try {
+                    // Try to find the chart dimensions in iframe content
+                    var $contents = $iframe.contents();
+                    var $chartElement = $contents.find('#embed_chart');
+                    
+                    if ($chartElement.length > 0) {
+                        console.log("Found chart element with dimensions: " + 
+                                  $chartElement.width() + "x" + $chartElement.height());
+                    }
+                } catch(e) {
+                    console.log("Could not access iframe contents (cross-origin restriction)");
+                }
+                
+                // Scale regardless of whether we could read the dimensions
+                scaleChart();
+            });
+            
+            // Handle window resize
+            $(window).on("resize", scaleChart);
+            
+            // Initial scaling
+            scaleChart();
+        });
+    });
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        
+        /* CHART STYLING - STANDARDIZED */
+        /* Base iframe style for all chart types */
+        .chart-iframe {
+            border: 0;
+            width: 100%;
+            height: 700px;
+            overflow: auto;
+        }
+        
+        /* Google Chart specific wrapper */
+        .google-chart-wrapper {
+            width: 100%;
+            height: 900px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Styling specifically for Google Chart iframes */
+        .google-chart-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1000px; /* Updated from 900px to 1000px to match config */
+            height: 700px; /* Base height for scaling */
+            border: none;
+            transform-origin: 0 0;
+            transform: scale(1);
+        }
+        
+        /* Regular plot frames (not Google Charts) */
+        .plot-frame {
+            width: 100%;
+            min-height: 900px;
+            border: none;
+        }
+        
+        /* Remove conflicting style overrides */
+        iframe.ai-style-change-1,
+        iframe.google-chart-frame.ai-style-change-1,
+        .chart-container iframe.ai-style-change-1,
+        iframe[class*="ai-style-change-1"] {
+            /* Reset all !important flags to allow our standardized styles to work */
+            margin: 0 !important;
+            border: none !important;
+            box-sizing: border-box !important;
+            /* Use our standardized dimensions instead */
+            width: 1000px !important; /* Updated from 900px to 1000px */
+            height: 700px !important;
+        }
+        
+        /* ========== REST OF STYLES ========== */
+        .header {
+            background-color: #004C97;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 2000px;  /* Increased from 1200px */
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .description {
+            margin-bottom: 30px;
+            padding: 25px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            line-height: 1.7;
+            font-size: 16px;
+            border-left: 5px solid #004C97;
+            position: relative;
+        }
+        .description p {
+            margin: 0 0 15px 0;
+        }
+        .description p:last-child {
+            margin-bottom: 0;
+        }
+        .description small {
+            color: #666;
+            font-style: italic;
+            display: block;
+            text-align: right;
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+        .plot-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .plot-item {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .plot-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #004C97;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+        .plot-description {
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.4;
+        }
+        .chart-container {
+            width: 100%;
+            display: block;
+            margin-bottom: 20px;
+            position: relative;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio (9 / 16 * 100) */
+            overflow: hidden;
+        }
+        .chart-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+            border-top: 1px solid #ddd;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ title }}</h1>
+    </div>
+    <div class="container">
+        <div class="description">
+            <p>{{ description }}</p>
+            <small>Last updated: {{ updated_at }}</small>
+        </div>
+
+        {% if plots %}
+        <div class="plot-container">
+            {% for plot in plots %}
+            <div class="plot-item">
+                <div class="plot-title">{{ plot.title }}</div>
+                <div class="plot-description">{{ plot.description }}</div>
+                <iframe class="plot-frame" src="{{ plot.src }}"></iframe>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if external_plots %}
+        <div class="plot-container">
+            {% for plot in external_plots %}
+            <div class="plot-item">
+                <div class="plot-title">{{ plot.title }}</div>
+                <div class="plot-description">{{ plot.description }}</div>
+                {% if plot.url and 'google_chart_' in plot.url %}
+                <!-- Google Chart with scaling wrapper -->
+                <div class="google-chart-wrapper">
+                    <iframe class="google-chart-frame" src="{{ plot.url }}" scrolling="no" frameborder="0" allowfullscreen="true" style="border: 0; width:100%; height: 700px; overflow: auto;"></iframe>
+                </div>
+                {% else %}
+                <!-- Regular iframe for non-Google Charts -->
+                <iframe class="plot-frame" src="{{ plot.url }}" style="border: 0; width:100%; height: 900px; overflow: auto;"></iframe>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="footer">
+        <p>Department Dashboard Portal</p>
+    </div>
+</body>
+</html> 

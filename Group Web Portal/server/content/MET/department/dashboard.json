@@ -1,0 +1,89 @@
+{
+  "containerContent": [
+    {
+      "type": "image",
+      "title": "Bruker",
+      "url": "/dashboards/static/uploads/bruker_1752600987.png",
+      "layout": "double"
+    },
+    {
+      "type": "image",
+      "title": "Magnecomp",
+      "url": "/dashboards/static/uploads/Magnecomp_1752601033.png",
+      "layout": "double"
+    }
+  ],
+  "description": "Metrics for the fiscal year to date",
+  "tabs": {
+    "metrics": {
+      "title": "Metrics",
+      "widgets": [
+        {
+          "_isNetworkPath": false,
+          "chartUrl": "/dashboards/static/charts/met/job_count_analysis_latest.html",
+          "code": "",
+          "height": 1000,
+          "id": "widget-1742583334855-719",
+          "title": "Job Count Analysis",
+          "type": "plotly-chart"
+        },
+        {
+          "_isNetworkPath": false,
+          "chartUrl": "/dashboards/static/charts/met/serial_number_analysis_latest.html",
+          "code": "",
+          "height": 800,
+          "id": "widget-1746734559859",
+          "title": "Serial Number Analysis",
+          "type": "plotly-chart"
+        },
+        {
+          "_isNetworkPath": false,
+          "chartUrl": "/dashboards/static/charts/met/serial_number_time_latest.html",
+          "code": "",
+          "height": 800,
+          "id": "widget-1746734559859",
+          "title": "Serial Number Time Analysis",
+          "type": "plotly-chart"
+        },
+        {
+          "_isNetworkPath": false,
+          "chartUrl": "/dashboards/static/charts/met/serial_number_moving_avg_latest.html",
+          "code": "",
+          "height": 800,
+          "id": "widget-1746734559859",
+          "title": "Serial Number Moving Average",
+          "type": "plotly-chart"
+        }
+      ]
+    },
+    "quality": {
+      "title": "Quality",
+      "widgets": [
+        {
+          "_isNetworkPath": false,
+          "chartUrl": "/dashboards/static/charts/met/quality_metrics_latest.html",
+          "code": "",
+          "height": 400,
+          "id": "widget-1747239156152",
+          "title": "Quality Metrics",
+          "type": "plotly-chart"
+        }
+      ]
+    },
+    "reports": {
+      "title": "Reports",
+      "widgets": [
+        {
+          "_isNetworkPath": false,
+          "chartUrl": "/dashboards/static/charts/met/indirect_hours_latest.html",
+          "code": "",
+          "height": 600,
+          "id": "widget-1747069247831",
+          "title": "Indirect Hours Analysis",
+          "type": "plotly-chart"
+        }
+      ]
+    }
+  },
+  "title": "Metrology FY2025"
+}

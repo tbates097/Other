@@ -1,0 +1,1672 @@
+{% extends "base.html" %}
+
+{% block title %}Goals - Department Dashboard Portal{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/goals.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="goals-manager">
+    <!-- Error handling for departments that don't support goals -->
+    {% if current_user.department_id not in ['MET', 'CMP'] and not current_user.is_admin %}
+    <div class="alert alert-warning">
+        <h4 class="alert-heading">Goals Not Available</h4>
+        <p>Goals is not available for your department yet. Please contact your administrator.</p>
+        <hr>
+        <p class="mb-0">Available for: MET, CMP departments</p>
+    </div>
+    {% else %}
+    
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-bullseye"></i> Goals - {{ user.full_name if user.full_name else current_user.username }}
+            <!-- Notification badges for managers -->
+            {% if user.is_supervisor or user.is_group_leader %}
+                <span class="badge bg-danger ms-2" id="pending-approvals-badge" style="display: none;" title="Goals pending approval">
+                    <i class="bi bi-exclamation-circle"></i> <span id="pending-approvals-count">0</span>
+                </span>
+                <span class="badge bg-info ms-2" id="new-comments-badge" style="display: none;" title="Goals with new comments">
+                    <i class="bi bi-chat-dots"></i> <span id="new-comments-count">0</span>
+                </span>
+                <span class="badge bg-warning ms-2" id="overdue-goals-badge" style="display: none;" title="Overdue goals">
+                    <i class="bi bi-clock"></i> <span id="overdue-goals-count">0</span>
+                </span>
+            {% endif %}
+            
+            <!-- Notification badges for employees (including managers who have goals assigned to them) -->
+            {% if not current_user.is_admin %}
+                <span class="badge bg-info ms-2" id="manager-comments-badge" style="display: none; cursor: pointer;" title="New comments from your manager - Click to view" onclick="showEmployeeNotifications()">
+                    <i class="bi bi-chat-dots"></i> <span id="manager-comments-count">0</span>
+                </span>
+            {% endif %}
+            
+
+            
+
+        </h2>
+        
+        <!-- Action buttons -->
+        <div class="d-flex gap-2">
+            {% if user.is_supervisor or user.is_group_leader or current_user.is_admin %}
+                <button class="btn btn-outline-info" onclick="showPendingApprovals()" id="viewPendingBtn" style="display: none;">
+                    <i class="bi bi-bell"></i> View Pending (<span id="pending-btn-count">0</span>)
+                </button>
+                <button class="btn btn-success" onclick="createGoal()" id="createGoalBtn" style="display: none;">
+                    <i class="bi bi-plus-circle"></i> Create Goal
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Department Selector (for admins only) -->
+    {% if current_user.is_admin %}
+    <div class="department-selector mb-3" id="departmentSelector">
+        <div class="d-flex align-items-center gap-3">
+            <label for="departmentSelect" class="form-label mb-0">Department:</label>
+            <select class="form-select" id="departmentSelect" style="width: auto;">
+                <option value="">Select Department</option>
+                <option value="MET">MET - Metrology</option>
+                <option value="CMP">CMP - Core Mechatronics Production</option>
+            </select>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Employee Selector (for supervisors, group leaders, and admins) -->
+    {% if user.is_supervisor or user.is_group_leader or current_user.is_admin %}
+    <div class="employee-selector" id="employeeSelector">
+        <div class="d-flex align-items-center gap-3">
+            <label for="employeeSelect" class="form-label mb-0">Viewing goals for:</label>
+            <select class="form-select" id="employeeSelect" style="width: auto;" {% if current_user.is_admin %}disabled{% endif %}>
+                {% if current_user.is_admin %}
+                <option value="">Select department first</option>
+                {% else %}
+                <option value="">My Goals</option>
+                {% endif %}
+            </select>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <select class="form-select" id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="draft">Draft</option>
+                <option value="completed">Completed</option>
+                <option value="paused">Paused</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select class="form-select" id="categoryFilter">
+                <option value="">All Categories</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input type="text" class="form-control" id="searchInput" placeholder="Search goals...">
+        </div>
+    </div>
+
+    <!-- Stats Dashboard -->
+    <div class="goals-stats row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card bg-primary text-white">
+                <div class="stat-number" id="activeGoalsCount">0</div>
+                <div class="stat-label">Active Goals</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-success text-white">
+                <div class="stat-number" id="completedGoalsCount">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-warning text-white">
+                <div class="stat-number" id="overdueGoalsCount">0</div>
+                <div class="stat-label">Overdue</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-info text-white">
+                <div class="stat-number" id="avgProgress">0%</div>
+                <div class="stat-label">Avg Progress</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Goals List -->
+    <div id="goalsList">
+        <!-- Goals will be loaded here -->
+    </div>
+    
+    {% endif %}
+</div>
+
+<!-- Goal Creation/Edit Modal -->
+<div class="modal fade" id="goalModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="goalModalTitle">Create Goal</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="goalForm">
+                    <input type="hidden" id="goalId">
+                    <div class="mb-3">
+                        <label for="goalTitle" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="goalTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="goalDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="goalDescription" rows="3"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="goalCategory" class="form-label">Category</label>
+                            <select class="form-select" id="goalCategory">
+                                <option value="">Select Category</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="goalPriority" class="form-label">Priority</label>
+                            <select class="form-select" id="goalPriority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label for="goalDueDate" class="form-label">Due Date</label>
+                            <input type="date" class="form-control" id="goalDueDate">
+                        </div>
+                        {% if user.is_supervisor or user.is_group_leader %}
+                        <div class="col-md-6">
+                            <label for="goalEmployee" class="form-label">Employee</label>
+                            <select class="form-select" id="goalEmployee">
+                                <option value="">Select Employee</option>
+                            </select>
+                        </div>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveGoal()">Save Goal</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Goal Details Modal -->
+<div class="modal fade" id="goalDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="goalDetailsTitle">Goal Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="goalDetailsBody">
+                <!-- Goal details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Emergency cleanup button (for development/testing) -->
+{% if current_user.is_admin %}
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+    <button class="btn btn-sm btn-outline-danger" onclick="forceCleanModalState()" title="Emergency: Clean stuck modals">
+        <i class="bi bi-x-circle"></i>
+    </button>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Global variables
+window.currentUser = {
+    id: {{ current_user.id }},
+    username: '{{ current_user.username }}',
+    full_name: '{{ user.full_name }}',
+    is_supervisor: {{ current_user.is_supervisor|tojson }},
+    is_group_leader: {{ user.is_group_leader|tojson }},
+    is_admin: {{ current_user.is_admin|tojson }},
+    department_id: '{{ current_user.department_id }}',
+    manages: {{ user.manages|tojson }},
+    manages_names: {{ user.manages_names|tojson }}
+};
+
+let currentEmployee = null;
+let currentDepartment = null;
+let goals = [];
+let categories = [];
+let employees = [];
+let isViewingMyGoals = false;
+
+// Add notification management variables
+let notificationData = {
+    pending_approvals: 0,
+    new_comments: 0,
+    overdue_goals: 0,
+    total_notifications: 0
+};
+let pendingGoals = [];
+let goalsWithNewComments = [];
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    loadCategories();
+    
+    if (window.currentUser.is_supervisor || window.currentUser.is_group_leader || window.currentUser.is_admin) {
+        loadEmployees().then(() => {
+            // Both supervisors and group leaders start by viewing their own goals
+            currentEmployee = null;
+            isViewingMyGoals = true;
+            document.getElementById('employeeSelect').value = '';
+            updateViewTitle('My Goals');
+            
+            loadGoals();
+            loadStats();
+            
+            // Load notifications for managers
+            loadNotifications();
+            
+            // Set up periodic notification refresh
+            setInterval(loadNotifications, 30000); // Check every 30 seconds
+        });
+    } else {
+        // For non-supervisor/non-group-leader users (regular employees)
+        loadGoals();
+        loadStats();
+        
+        // Load notifications for employees too
+        loadNotifications();
+        
+        // Set up periodic notification refresh for employees
+        setInterval(loadNotifications, 30000); // Check every 30 seconds
+    }
+    
+    // Set up filters
+    ['statusFilter', 'categoryFilter', 'searchInput'].forEach(id => {
+        document.getElementById(id).addEventListener('change', filterGoals);
+    });
+    document.getElementById('searchInput').addEventListener('input', filterGoals);
+    
+    // Set up department selector change event (for admins)
+    const departmentSelect = document.getElementById('departmentSelect');
+    if (departmentSelect) {
+        departmentSelect.addEventListener('change', function() {
+            const selectedDept = this.value;
+            currentDepartment = selectedDept;
+            
+            if (selectedDept) {
+                // Enable employee selector and load employees for selected department
+                document.getElementById('employeeSelect').disabled = false;
+                document.getElementById('employeeSelect').innerHTML = '<option value="">My Goals</option><option value="department-overview">All Department Goals</option>';
+                document.getElementById('createGoalBtn').style.display = 'none';
+                
+                // Load employees for selected department
+                loadEmployeesForDepartment(selectedDept);
+                
+                // Reset view to department overview
+                currentEmployee = null;
+                isViewingMyGoals = false;
+                document.getElementById('employeeSelect').value = 'department-overview';
+                updateViewTitle(`All ${selectedDept} Goals`);
+                
+                loadGoals();
+                loadStats();
+            } else {
+                // Disable employee selector if no department selected
+                document.getElementById('employeeSelect').disabled = true;
+                document.getElementById('employeeSelect').innerHTML = '<option value="">Select department first</option>';
+                document.getElementById('createGoalBtn').style.display = 'none';
+                
+                // Clear goals view
+                goals = [];
+                renderGoals();
+                updateViewTitle('Goals Management');
+            }
+        });
+    }
+
+    // Set up employee selector change event
+    const employeeSelect = document.getElementById('employeeSelect');
+    if (employeeSelect) {
+        employeeSelect.addEventListener('change', function() {
+            const selectedValue = this.value;
+            
+            // Handle different viewing modes
+            if (selectedValue === '') {
+                // Viewing own goals
+                currentEmployee = null;
+                isViewingMyGoals = true;
+                updateViewTitle('My Goals');
+                document.getElementById('createGoalBtn').style.display = 'none';
+            } else if (selectedValue === 'department-overview') {
+                // Admin viewing all department goals
+                currentEmployee = null;
+                isViewingMyGoals = false;
+                updateViewTitle('All Department Goals');
+                document.getElementById('createGoalBtn').style.display = 'none';
+            } else {
+                // Viewing specific employee goals
+                currentEmployee = parseInt(selectedValue);
+                isViewingMyGoals = false;
+                const employee = employees.find(emp => emp.id === currentEmployee);
+                if (employee) {
+                    updateViewTitle(employee.full_name);
+                }
+                document.getElementById('createGoalBtn').style.display = 'inline-block';
+            }
+            
+            loadGoals();
+            loadStats();
+        });
+    }
+    
+    // Add modal cleanup event listeners
+    const goalDetailsModal = document.getElementById('goalDetailsModal');
+    if (goalDetailsModal) {
+        goalDetailsModal.addEventListener('hidden.bs.modal', function () {
+            // Remove any stuck backdrops
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            backdrops.forEach(backdrop => backdrop.remove());
+            
+            // Ensure body classes are clean
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = '';
+            document.body.style.paddingRight = '';
+        });
+    }
+});
+
+// API calls
+async function apiCall(url, options = {}) {
+    // Add API_BASE_PATH prefix for API calls
+    if (url.startsWith('/api/')) {
+        url = window.API_BASE_PATH + url;
+    }
+    try {
+        const response = await fetch(url, {
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            },
+            ...options
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'API call failed');
+        }
+        
+        return await response.json();
+    } catch (error) {
+        console.error('API Error:', error);
+        alert('Error: ' + error.message);
+        throw error;
+    }
+}
+
+// Load functions
+async function loadCategories() {
+    try {
+        categories = await apiCall('/api/goals/categories');
+        const categorySelects = ['categoryFilter', 'goalCategory'];
+        
+        categorySelects.forEach(selectId => {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            
+            const currentValue = select.value;
+            
+            // Clear existing options (except first one)
+            while (select.children.length > 1) {
+                select.removeChild(select.lastChild);
+            }
+            
+            categories.forEach(cat => {
+                const option = new Option(cat.name, cat.id);
+                select.appendChild(option);
+            });
+            
+            select.value = currentValue;
+        });
+    } catch (error) {
+        console.error('Failed to load categories:', error);
+    }
+}
+
+async function loadEmployees() {
+
+    
+    try {
+        employees = await apiCall('/api/goals/employees');
+        const employeeSelects = ['employeeSelect', 'goalEmployee'];
+        
+        employeeSelects.forEach(selectId => {
+            const select = document.getElementById(selectId);
+            if (!select) return;
+            
+            const currentValue = select.value;
+            
+            // Clear existing options
+            if (selectId === 'employeeSelect') {
+                // Always show "My Goals" plus all team members for supervisors and group leaders
+                if (window.currentUser.is_admin) {
+                    select.innerHTML = '<option value="">My Goals</option><option value="department-overview">All Department Goals</option>';
+                } else {
+                    select.innerHTML = '<option value="">My Goals</option>';
+                    // Add all employees to the dropdown immediately
+                    employees.forEach(emp => {
+                        const option = new Option(emp.full_name, emp.id);
+                        select.appendChild(option);
+                    });
+                }
+            } else {
+                // For goal creation dropdown, clear all but first and add all employees
+                while (select.children.length > 1) {
+                    select.removeChild(select.lastChild);
+                }
+                
+                employees.forEach(emp => {
+                    const option = new Option(emp.full_name, emp.id);
+                    select.appendChild(option);
+                });
+            }
+            
+            select.value = currentValue;
+        });
+        
+        return Promise.resolve();
+    } catch (error) {
+        console.error('Failed to load employees:', error);
+        return Promise.reject(error);
+    }
+}
+
+async function loadEmployeesForDepartment(department) {
+    try {
+        const response = await apiCall(`/api/goals/employees?department=${department}`);
+        employees = response;
+        
+        // Populate goal creation dropdown with department employees
+        const goalEmployeeSelect = document.getElementById('goalEmployee');
+        if (goalEmployeeSelect) {
+            // Clear existing options except first
+            while (goalEmployeeSelect.children.length > 1) {
+                goalEmployeeSelect.removeChild(goalEmployeeSelect.lastChild);
+            }
+            
+            employees.forEach(emp => {
+                const option = new Option(emp.full_name, emp.id);
+                goalEmployeeSelect.appendChild(option);
+            });
+        }
+        
+        // Populate employee selector dropdown
+        const employeeSelect = document.getElementById('employeeSelect');
+        if (employeeSelect && employees.length > 0) {
+            // Add all employees to the dropdown
+            employees.forEach(emp => {
+                const option = new Option(emp.full_name, emp.id);
+                employeeSelect.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Failed to load employees for department:', error);
+    }
+}
+
+async function loadGoals() {
+    try {
+        let apiUrl = '/api/goals';
+        const params = new URLSearchParams();
+        
+        // Check if admin is viewing department overview
+        if (window.currentUser.is_admin && document.getElementById('employeeSelect') && 
+            document.getElementById('employeeSelect').value === 'department-overview') {
+            // Use department overview API for admins with selected department
+            apiUrl = '/api/goals/department-overview';
+            if (currentDepartment) {
+                params.append('department', currentDepartment);
+            }
+        } else if (window.currentUser.is_supervisor) {
+            // Supervisors always need an employee selected
+            if (!currentEmployee) {
+                goals = [];
+                renderGoals();
+                return;
+            }
+            params.append('employee_id', currentEmployee);
+        } else if (window.currentUser.is_group_leader) {
+            // Group leaders can view their own or team member goals
+            if (currentEmployee && !isViewingMyGoals) {
+                params.append('employee_id', currentEmployee);
+            }
+        } else if (window.currentUser.is_admin && currentEmployee) {
+            // Admin viewing specific employee
+            params.append('employee_id', currentEmployee);
+        }
+        // Regular employees automatically get their own goals (no params needed)
+        
+        const finalUrl = params.toString() ? `${apiUrl}?${params.toString()}` : apiUrl;
+        goals = await apiCall(finalUrl);
+        renderGoals();
+    } catch (error) {
+        console.error('Failed to load goals:', error);
+        // Show error state
+        const container = document.getElementById('goalsList');
+        container.innerHTML = `
+            <div class="alert alert-danger">
+                <h5>Error Loading Goals</h5>
+                <p>Failed to load goals: ${error.message}</p>
+                <button class="btn btn-outline-danger" onclick="loadGoals()">Try Again</button>
+            </div>
+        `;
+    }
+}
+
+async function loadStats() {
+    try {
+        const params = new URLSearchParams();
+        
+        if (window.currentUser.is_supervisor) {
+            if (!currentEmployee) {
+                // Show zero stats if no employee selected
+                document.getElementById('activeGoalsCount').textContent = '0';
+                document.getElementById('completedGoalsCount').textContent = '0';
+                document.getElementById('overdueGoalsCount').textContent = '0';
+                document.getElementById('avgProgress').textContent = '0%';
+                return;
+            }
+            params.append('employee_id', currentEmployee);
+        } else if (window.currentUser.is_group_leader) {
+            if (currentEmployee && !isViewingMyGoals) {
+                params.append('employee_id', currentEmployee);
+            }
+        }
+        
+        const stats = await apiCall('/api/goals/stats?' + params.toString());
+        
+        document.getElementById('activeGoalsCount').textContent = stats.active_goals;
+        document.getElementById('completedGoalsCount').textContent = stats.completed_goals;
+        document.getElementById('overdueGoalsCount').textContent = stats.overdue_goals;
+        document.getElementById('avgProgress').textContent = stats.avg_progress + '%';
+    } catch (error) {
+        console.error('Failed to load stats:', error);
+        // Set error indicators
+        ['activeGoalsCount', 'completedGoalsCount', 'overdueGoalsCount', 'avgProgress'].forEach(id => {
+            document.getElementById(id).textContent = '?';
+        });
+    }
+}
+
+// Load notifications summary
+async function loadNotifications() {
+    // Load manager notifications if user is a manager
+    if (window.currentUser.is_supervisor || window.currentUser.is_group_leader) {
+        try {
+            const summary = await apiCall('/api/goals/notifications-summary');
+            notificationData = summary;
+            updateNotificationBadges();
+        } catch (error) {
+            console.error('Failed to load manager notifications:', error);
+        }
+    }
+    
+    // Load employee notifications if user is not an admin (managers can also be employees)
+    if (!window.currentUser.is_admin) {
+        try {
+            const employeeSummary = await apiCall('/api/goals/employee-notifications-summary');
+            // Merge employee notifications into notificationData
+            notificationData.manager_comments = employeeSummary.manager_comments || 0;
+            updateEmployeeNotificationBadges();
+        } catch (error) {
+            console.error('Failed to load employee notifications:', error);
+        }
+    }
+}
+
+// Update notification badges
+function updateNotificationBadges() {
+    const pendingBadge = document.getElementById('pending-approvals-badge');
+    const pendingCount = document.getElementById('pending-approvals-count');
+    const commentsBadge = document.getElementById('new-comments-badge');
+    const commentsCount = document.getElementById('new-comments-count');
+    const overdueBadge = document.getElementById('overdue-goals-badge');
+    const overdueCount = document.getElementById('overdue-goals-count');
+    const viewPendingBtn = document.getElementById('viewPendingBtn');
+    const pendingBtnCount = document.getElementById('pending-btn-count');
+    
+    // Add null checks to prevent errors
+    if (!pendingBadge || !pendingCount || !commentsBadge || !commentsCount || 
+        !overdueBadge || !overdueCount || !viewPendingBtn || !pendingBtnCount) {
+        console.log('Notification badges not found - user may not have manager privileges');
+        return;
+    }
+    
+    // Update pending approvals badge
+    if (notificationData.pending_approvals > 0) {
+        pendingBadge.style.display = 'inline';
+        pendingCount.textContent = notificationData.pending_approvals;
+        viewPendingBtn.style.display = 'inline-block';
+        pendingBtnCount.textContent = notificationData.pending_approvals;
+    } else {
+        pendingBadge.style.display = 'none';
+        // Only hide button if no comments either
+        if (notificationData.new_comments === 0) {
+            viewPendingBtn.style.display = 'none';
+        }
+    }
+    
+    // Update new comments badge
+    if (notificationData.new_comments > 0) {
+        commentsBadge.style.display = 'inline';
+        commentsCount.textContent = notificationData.new_comments;
+        viewPendingBtn.style.display = 'inline-block';
+        // Update button text to reflect both types of notifications
+        const totalPending = notificationData.pending_approvals + notificationData.new_comments;
+        pendingBtnCount.textContent = totalPending;
+        viewPendingBtn.innerHTML = `<i class="bi bi-bell"></i> View Notifications (<span id="pending-btn-count">${totalPending}</span>)`;
+    } else {
+        commentsBadge.style.display = 'none';
+    }
+    
+    // Update overdue goals badge
+    if (notificationData.overdue_goals > 0) {
+        overdueBadge.style.display = 'inline';
+        overdueCount.textContent = notificationData.overdue_goals;
+    } else {
+        overdueBadge.style.display = 'none';
+    }
+    
+    // Update button visibility and text
+    const totalActionable = notificationData.pending_approvals + notificationData.new_comments;
+    if (totalActionable > 0) {
+        viewPendingBtn.style.display = 'inline-block';
+        if (notificationData.pending_approvals > 0 && notificationData.new_comments > 0) {
+            viewPendingBtn.innerHTML = `<i class="bi bi-bell"></i> View All Notifications (<span id="pending-btn-count">${totalActionable}</span>)`;
+        } else if (notificationData.pending_approvals > 0) {
+            viewPendingBtn.innerHTML = `<i class="bi bi-bell"></i> View Pending (<span id="pending-btn-count">${notificationData.pending_approvals}</span>)`;
+        } else {
+            viewPendingBtn.innerHTML = `<i class="bi bi-chat-dots"></i> View Comments (<span id="pending-btn-count">${notificationData.new_comments}</span>)`;
+        }
+    } else {
+        viewPendingBtn.style.display = 'none';
+    }
+}
+
+// Update notification badges for employees
+function updateEmployeeNotificationBadges() {
+    const managerCommentsBadge = document.getElementById('manager-comments-badge');
+    const managerCommentsCount = document.getElementById('manager-comments-count');
+    
+    // Add null checks to prevent errors
+    if (!managerCommentsBadge || !managerCommentsCount) {
+        console.log('Employee notification badges not found - user may not be an employee');
+        return;
+    }
+    
+    // Update manager comments badge
+    if (notificationData.manager_comments > 0) {
+        managerCommentsBadge.style.display = 'inline';
+        managerCommentsCount.textContent = notificationData.manager_comments;
+    } else {
+        managerCommentsBadge.style.display = 'none';
+    }
+}
+
+// Add function to update role badges and viewing status
+function updateViewTitle(selectedEmployeeName) {
+    // Don't change the main header - it should always show the logged-in user
+    // Instead, just update the role badges and viewing indicator
+    
+
+    
+    // Update the viewing status indicator
+    updateViewingStatus(selectedEmployeeName);
+}
+
+// Add function to show who is currently being viewed
+function updateViewingStatus(employeeName) {
+    let statusElement = document.getElementById('viewing-status');
+    if (!statusElement) {
+        // Create the viewing status element if it doesn't exist
+        const employeeSelector = document.getElementById('employeeSelector');
+        if (employeeSelector) {
+            statusElement = document.createElement('div');
+            statusElement.id = 'viewing-status';
+            statusElement.className = 'alert alert-info mb-3';
+            statusElement.style.display = 'none';
+            employeeSelector.parentNode.insertBefore(statusElement, employeeSelector.nextSibling);
+        }
+    }
+    
+    if (statusElement) {
+        if (employeeName && employeeName !== 'My Goals') {
+            statusElement.innerHTML = `<i class="bi bi-eye"></i> Currently viewing goals for: <strong>${employeeName}</strong>`;
+            statusElement.style.display = 'block';
+        } else {
+            statusElement.style.display = 'none';
+        }
+    }
+}
+
+// Render goals function
+function renderGoals() {
+    const container = document.getElementById('goalsList');
+    
+    if (goals.length === 0) {
+        let emptyMessage;
+        
+        if (window.currentUser.is_supervisor) {
+            emptyMessage = currentEmployee ? 
+                'This employee has no goals assigned yet.' : 
+                'Please select an employee to view their goals.';
+        } else {
+            emptyMessage = isViewingMyGoals ? 
+                'You have no goals assigned yet.' : 
+                'This employee has no goals assigned yet.';
+        }
+            
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <i class="bi bi-bullseye" style="font-size: 3rem; color: #6c757d;"></i>
+                <h4 class="mt-3">No goals found</h4>
+                <p class="text-muted">${emptyMessage}</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = goals.map(goal => `
+        <div class="goal-card goal-priority-${goal.priority} goal-status-${goal.status}" data-goal-id="${goal.id}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0">${goal.title}</h5>
+                    <div class="d-flex gap-2">
+                        ${goal.category ? `<span class="goal-category-badge badge" style="background-color: ${goal.category_color};">${goal.category}</span>` : ''}
+                        <span class="badge bg-secondary">${goal.status}</span>
+                        <span class="badge bg-outline-primary">${goal.priority}</span>
+                    </div>
+                </div>
+                
+                ${goal.description ? `<p class="card-text text-muted">${goal.description}</p>` : ''}
+                
+                <div class="row align-items-center mb-3">
+                    <div class="col-8">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill bg-success" style="width: ${goal.progress_percentage}%"></div>
+                        </div>
+                    </div>
+                    <div class="col-4 text-end">
+                        <small class="text-muted">${goal.progress_percentage}% complete</small>
+                    </div>
+                </div>
+                
+                <div class="goal-meta d-flex justify-content-between align-items-center">
+                    <span>
+                        ${window.currentUser.is_supervisor ? `Employee: ${goal.employee_name}` : 
+                          (!isViewingMyGoals ? `Employee: ${goal.employee_name}` : `Supervisor: ${goal.supervisor_name}`)}
+                    </span>
+                    <span>
+                        ${goal.due_date ? `Due: ${new Date(goal.due_date).toLocaleDateString()}` : 'No due date'}
+                    </span>
+                </div>
+                
+                <div class="mt-3 d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewGoalDetails(${goal.id})">
+                        <i class="bi bi-eye"></i> View & Comment
+                    </button>
+                    
+                    <!-- Only show Edit button for supervisors and group leaders -->
+                    ${(window.currentUser.is_supervisor || window.currentUser.is_group_leader) ? `
+                        <button class="btn btn-sm btn-outline-secondary" onclick="editGoal(${goal.id})">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteGoal(${goal.id}, '${goal.title}')" title="Delete Goal">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    ` : ''}
+                    
+                    <!-- Only show Approve button for supervisors/group leaders when employee has marked complete -->
+                    ${goal.employee_completed && !goal.supervisor_approved && 
+                      (window.currentUser.is_supervisor || (window.currentUser.is_group_leader && !isViewingMyGoals)) ? `
+                        <button class="btn btn-sm btn-warning" onclick="approveGoal(${goal.id})">
+                            <i class="bi bi-check2-circle"></i> Approve
+                        </button>
+                    ` : ''}
+                    
+                    <!-- Show request completion button for employees on their own goals -->
+                    ${goal.status === 'active' && !goal.employee_completed && 
+                      (!window.currentUser.is_supervisor && !window.currentUser.is_group_leader && isViewingMyGoals) ? `
+                        <button class="btn btn-sm btn-success" onclick="requestCompletion(${goal.id})">
+                            <i class="bi bi-check-circle"></i> Request Completion
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Goal management functions
+function createGoal() {
+    if (!window.currentUser.is_supervisor && !window.currentUser.is_group_leader) {
+        alert('Only supervisors and group leaders can create goals.');
+        return;
+    }
+    
+    // For supervisors, require an employee to be selected
+    if (window.currentUser.is_supervisor && !currentEmployee) {
+        alert('Please select an employee to create a goal for.');
+        return;
+    }
+    
+    document.getElementById('goalModalTitle').textContent = 'Create Goal';
+    document.getElementById('goalForm').reset();
+    document.getElementById('goalId').value = '';
+    
+    // Pre-select the current employee
+    if (currentEmployee) {
+        document.getElementById('goalEmployee').value = currentEmployee;
+    }
+    
+    new bootstrap.Modal(document.getElementById('goalModal')).show();
+}
+
+function editGoal(goalId) {
+    const goal = goals.find(g => g.id === goalId);
+    if (!goal) return;
+    
+    document.getElementById('goalModalTitle').textContent = 'Edit Goal';
+    document.getElementById('goalId').value = goal.id;
+    document.getElementById('goalTitle').value = goal.title;
+    document.getElementById('goalDescription').value = goal.description || '';
+    document.getElementById('goalCategory').value = goal.category_id || '';
+    document.getElementById('goalPriority').value = goal.priority;
+    document.getElementById('goalDueDate').value = goal.due_date || '';
+    
+    if (window.currentUser.is_supervisor && document.getElementById('goalEmployee')) {
+        document.getElementById('goalEmployee').value = goal.employee_id;
+    }
+    
+    new bootstrap.Modal(document.getElementById('goalModal')).show();
+}
+
+async function saveGoal() {
+    if (!window.currentUser.is_supervisor && !window.currentUser.is_group_leader) {
+        alert('Only supervisors and group leaders can create goals.');
+        return;
+    }
+    
+    const employeeId = document.getElementById('goalEmployee').value;
+    if (!employeeId) {
+        alert('Please select an employee for this goal.');
+        return;
+    }
+    
+    const goalData = {
+        title: document.getElementById('goalTitle').value,
+        description: document.getElementById('goalDescription').value,
+        category_id: document.getElementById('goalCategory').value || null,
+        priority: document.getElementById('goalPriority').value,
+        due_date: document.getElementById('goalDueDate').value || null,
+        employee_id: employeeId
+    };
+    
+    try {
+        const goalId = document.getElementById('goalId').value;
+        
+        if (goalId) {
+            // Update existing goal
+            await apiCall(`/api/goals/${goalId}`, {
+                method: 'PUT',
+                body: JSON.stringify(goalData)
+            });
+        } else {
+            // Create new goal
+            await apiCall('/api/goals', {
+                method: 'POST',
+                body: JSON.stringify(goalData)
+            });
+        }
+        
+        bootstrap.Modal.getInstance(document.getElementById('goalModal')).hide();
+        loadGoals();
+        loadStats();
+        loadNotifications();
+    } catch (error) {
+        console.error('Failed to save goal:', error);
+    }
+}
+
+async function viewGoalDetails(goalId) {
+    const goal = goals.find(g => g.id === goalId);
+    if (!goal) return;
+    
+    // Mark goal as viewed (by manager or employee)
+    if (window.currentUser.is_supervisor || window.currentUser.is_group_leader || goal.employee_id === window.currentUser.id) {
+        try {
+            await apiCall(`/api/goals/${goalId}/mark-viewed`, { method: 'POST' });
+            // Refresh notifications after marking as viewed
+            loadNotifications();
+        } catch (error) {
+            console.error('Failed to mark goal as viewed:', error);
+        }
+    }
+    
+    // Load comments
+    try {
+        const comments = await apiCall(`/api/goals/${goalId}/comments`);
+        
+        // Check permissions based on new logic
+        const canEditAsManager = (window.currentUser.is_supervisor || window.currentUser.is_group_leader) && !isViewingMyGoals;
+        const canUpdateProgress = goal.employee_id === window.currentUser.id; // Anyone can update progress on their own goals
+        
+        const detailsHtml = `
+            <div class="mb-4">
+                <h6><strong>Title:</strong> ${goal.title}</h6>
+                <p><strong>Description:</strong> ${goal.description || 'No description'}</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Employee:</strong> ${goal.employee_name}</p>
+                        <p><strong>Supervisor:</strong> ${goal.supervisor_name}</p>
+                        <p><strong>Category:</strong> ${goal.category || 'None'}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Priority:</strong> ${goal.priority}</p>
+                        <p><strong>Status:</strong> ${goal.status}</p>
+                        <p><strong>Due Date:</strong> ${goal.due_date ? new Date(goal.due_date).toLocaleDateString() : 'No due date'}</p>
+                    </div>
+                </div>
+                <div class="progress mb-3">
+                    <div class="progress-bar" style="width: ${goal.progress_percentage}%">${goal.progress_percentage}%</div>
+                </div>
+            </div>
+            
+            ${canUpdateProgress ? `
+                <div class="mb-3">
+                    <h6>Update Progress</h6>
+                    <div class="input-group">
+                        <input type="range" class="form-range me-3" min="0" max="100" value="${goal.progress_percentage}" id="progressSlider" oninput="updateProgressDisplay(this.value)">
+                        <span id="progressDisplay">${goal.progress_percentage}%</span>
+                        <button class="btn btn-sm btn-primary ms-2" onclick="promptForProgressUpdate(${goalId})">Update</button>
+                    </div>
+                    ${isViewingMyGoals ? '<small class="text-muted">You will be asked to explain the progress change.</small>' : ''}
+                </div>
+            ` : ''}
+            
+            ${canEditAsManager ? `
+                <div class="mb-3">
+                    <h6>Update Status</h6>
+                    <div class="input-group">
+                        <select class="form-select" id="statusSelect">
+                            <option value="active" ${goal.status === 'active' ? 'selected' : ''}>Active</option>
+                            <option value="paused" ${goal.status === 'paused' ? 'selected' : ''}>Paused</option>
+                            <option value="completed" ${goal.status === 'completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                        <button class="btn btn-sm btn-primary ms-2" onclick="updateStatus(${goalId})">Update</button>
+                    </div>
+                </div>
+            ` : ''}
+            
+            <div class="mb-3">
+                <h6>Comments & Updates</h6>
+                <div id="commentsList" class="mb-3" style="max-height: 300px; overflow-y: auto;">
+                    ${comments.map(comment => `
+                        <div class="border rounded p-2 mb-2">
+                            <strong>${comment.user_name}:</strong> ${comment.comment}
+                            <small class="text-muted d-block">${new Date(comment.created_at).toLocaleString()}</small>
+                        </div>
+                    `).join('') || '<p class="text-muted">No comments yet</p>'}
+                </div>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="newComment" placeholder="Add a comment or update...">
+                    <button class="btn btn-outline-secondary" onclick="addComment(${goalId})">Add Comment</button>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('goalDetailsTitle').textContent = goal.title;
+        document.getElementById('goalDetailsBody').innerHTML = detailsHtml;
+        
+        new bootstrap.Modal(document.getElementById('goalDetailsModal')).show();
+    } catch (error) {
+        console.error('Failed to load goal details:', error);
+    }
+}
+
+async function addComment(goalId) {
+    const commentInput = document.getElementById('newComment');
+    const comment = commentInput.value.trim();
+    
+    if (!comment) return;
+    
+    try {
+        await apiCall(`/api/goals/${goalId}/comments`, {
+            method: 'POST',
+            body: JSON.stringify({ comment })
+        });
+        
+        commentInput.value = '';
+        
+        // Instead of calling viewGoalDetails again, just refresh the comments section
+        await refreshCommentsSection(goalId);
+        
+    } catch (error) {
+        console.error('Failed to add comment:', error);
+        alert('Failed to add comment. Please try again.');
+    }
+}
+
+async function requestCompletion(goalId) {
+    const confirmation = confirm('Request completion of this goal? Your supervisor will be notified to review and approve.');
+    if (!confirmation) return;
+    
+    try {
+        // Mark as employee completed and add a comment
+        await apiCall(`/api/goals/${goalId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ employee_completed: true })
+        });
+        
+        // Add an automatic comment
+        await apiCall(`/api/goals/${goalId}/comments`, {
+            method: 'POST',
+            body: JSON.stringify({ 
+                comment: 'Employee has requested completion review for this goal.' 
+            })
+        });
+        
+        loadGoals();
+        loadStats();
+        
+        alert('Completion request sent! Your supervisor will review and approve the goal.');
+    } catch (error) {
+        console.error('Failed to request completion:', error);
+    }
+}
+
+async function approveGoal(goalId) {
+    const confirmation = confirm('Approve this goal as completed?');
+    if (!confirmation) return;
+    
+    try {
+        await apiCall(`/api/goals/${goalId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ 
+                supervisor_approved: true,
+                status: 'completed'
+            })
+        });
+        
+        // Add an automatic comment
+        await apiCall(`/api/goals/${goalId}/comments`, {
+            method: 'POST',
+            body: JSON.stringify({ 
+                comment: 'Goal approved and marked as completed by supervisor.' 
+            })
+        });
+        
+        // Update background data
+        loadGoals();
+        loadStats();
+        loadNotifications();
+        
+        alert('Goal approved and completed!');
+        
+    } catch (error) {
+        console.error('Failed to approve goal:', error);
+        alert('Failed to approve goal. Please try again.');
+    }
+}
+
+// Show pending approvals and new comments
+async function showPendingApprovals() {
+    try {
+        // Load both pending approvals and goals with new comments
+        const [approvalsResponse, commentsResponse] = await Promise.all([
+            apiCall('/api/goals/pending-approvals'),
+            apiCall('/api/goals/with-new-comments')
+        ]);
+        
+        pendingGoals = approvalsResponse.goals;
+        goalsWithNewComments = commentsResponse.goals;
+        
+        if (pendingGoals.length === 0 && goalsWithNewComments.length === 0) {
+            alert('No notifications!');
+            return;
+        }
+        
+        // Create a modal showing both types of notifications
+        const notificationHtml = `
+            <div class="modal fade" id="notificationsModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-bell"></i> Notifications
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            ${pendingGoals.length > 0 ? `
+                                <h6 class="text-danger"><i class="bi bi-exclamation-circle"></i> Goals Pending Approval (${pendingGoals.length})</h6>
+                                ${pendingGoals.map(goal => `
+                                    <div class="card mb-3 border-danger">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="card-title">${goal.title}</h6>
+                                                    <p class="text-muted mb-1">Employee: ${goal.employee_name}</p>
+                                                    <p class="text-muted mb-1">Priority: ${goal.priority}</p>
+                                                    ${goal.due_date ? `<p class="text-muted mb-1">Due: ${new Date(goal.due_date).toLocaleDateString()}</p>` : ''}
+                                                </div>
+                                                <div class="d-flex gap-2">
+                                                    <button class="btn btn-sm btn-primary" onclick="viewEmployeeGoal(${goal.employee_id}, ${goal.id})">
+                                                        <i class="bi bi-eye"></i> Review
+                                                    </button>
+                                                    <button class="btn btn-sm btn-success" onclick="quickApprove(${goal.id})">
+                                                        <i class="bi bi-check-circle"></i> Approve
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                                ${goalsWithNewComments.length > 0 ? '<hr>' : ''}
+                            ` : ''}
+                            
+                            ${goalsWithNewComments.length > 0 ? `
+                                <h6 class="text-info"><i class="bi bi-chat-dots"></i> Goals with New Comments (${goalsWithNewComments.length})</h6>
+                                ${goalsWithNewComments.map(goal => `
+                                    <div class="card mb-3 border-info">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="card-title">${goal.title}</h6>
+                                                    <p class="text-muted mb-1">Employee: ${goal.employee_name}</p>
+                                                    <div class="bg-light p-2 rounded mb-2">
+                                                        <small><strong>${goal.latest_comment_user}:</strong> ${goal.latest_comment}</small>
+                                                        <br><small class="text-muted">${new Date(goal.latest_comment_date).toLocaleString()}</small>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex gap-2">
+                                                    <button class="btn btn-sm btn-primary" onclick="viewEmployeeGoal(${goal.employee_id}, ${goal.id})">
+                                                        <i class="bi bi-eye"></i> View & Respond
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            ` : ''}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Remove existing modal if present
+        const existingModal = document.getElementById('notificationsModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // Add modal to page
+        document.body.insertAdjacentHTML('beforeend', notificationHtml);
+        
+        // Show modal
+        new bootstrap.Modal(document.getElementById('notificationsModal')).show();
+        
+    } catch (error) {
+        console.error('Failed to load notifications:', error);
+    }
+}
+
+// Show employee notifications (manager comments)
+async function showEmployeeNotifications() {
+    try {
+        // Load goals where the manager has commented
+        const response = await apiCall('/api/goals/my-goals-with-manager-comments');
+        
+        const goalsWithManagerComments = response.goals || [];
+        
+        if (goalsWithManagerComments.length === 0) {
+            alert('No new comments from your manager!');
+            return;
+        }
+        
+        // Create a modal showing manager comments
+        const notificationHtml = `
+            <div class="modal fade" id="employeeNotificationsModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-chat-dots"></i> Manager Comments
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <h6 class="text-info"><i class="bi bi-chat-dots"></i> Goals with Manager Comments (${goalsWithManagerComments.length})</h6>
+                            ${goalsWithManagerComments.map(goal => `
+                                <div class="card mb-3 border-info">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="card-title">${goal.title}</h6>
+                                                <p class="text-muted mb-1">Status: ${goal.status}</p>
+                                                ${goal.due_date ? `<p class="text-muted mb-1">Due: ${new Date(goal.due_date).toLocaleDateString()}</p>` : ''}
+                                                <div class="bg-light p-2 rounded mb-2">
+                                                    <small><strong>Manager:</strong> ${goal.latest_comment}</small>
+                                                    <br><small class="text-muted">${new Date(goal.latest_comment_date).toLocaleString()}</small>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <button class="btn btn-sm btn-primary" onclick="viewGoalFromNotifications(${goal.id})">
+                                                    <i class="bi bi-eye"></i> View & Respond
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-primary" onclick="markEmployeeNotificationsViewed()">
+                                <i class="bi bi-check-circle"></i> Mark All as Read
+                            </button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Remove existing modal if present
+        const existingModal = document.getElementById('employeeNotificationsModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // Add modal to page
+        document.body.insertAdjacentHTML('beforeend', notificationHtml);
+        
+        // Show modal
+        new bootstrap.Modal(document.getElementById('employeeNotificationsModal')).show();
+        
+    } catch (error) {
+        console.error('Failed to load employee notifications:', error);
+        alert('Failed to load notifications. Please try again.');
+    }
+}
+
+// Mark employee notifications as viewed
+async function markEmployeeNotificationsViewed() {
+    try {
+        await apiCall('/api/goals/mark-employee-notifications-viewed', { method: 'POST' });
+        
+        // Refresh notifications
+        loadNotifications();
+        
+        // Close modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('employeeNotificationsModal'));
+        if (modal) {
+            modal.hide();
+        }
+        
+    } catch (error) {
+        console.error('Failed to mark notifications as viewed:', error);
+    }
+}
+
+// View goal details from employee notifications (closes notification modal first)
+function viewGoalFromNotifications(goalId) {
+    // Close the employee notifications modal first
+    const modal = bootstrap.Modal.getInstance(document.getElementById('employeeNotificationsModal'));
+    if (modal) {
+        modal.hide();
+    }
+    
+    // Small delay to ensure modal closes cleanly, then open goal details
+    setTimeout(() => {
+        viewGoalDetails(goalId);
+    }, 300);
+}
+
+function filterGoals() {
+    const statusFilter = document.getElementById('statusFilter').value;
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    
+    const filteredGoals = goals.filter(goal => {
+        const matchesStatus = !statusFilter || goal.status === statusFilter;
+        const matchesCategory = !categoryFilter || goal.category_id == categoryFilter;
+        const matchesSearch = !searchTerm || 
+            goal.title.toLowerCase().includes(searchTerm) ||
+            (goal.description && goal.description.toLowerCase().includes(searchTerm));
+        
+        return matchesStatus && matchesCategory && matchesSearch;
+    });
+    
+    // Temporarily replace goals array for rendering
+    const originalGoals = goals;
+    goals = filteredGoals;
+    renderGoals();
+    goals = originalGoals;
+}
+function forceCleanModalState() {
+    // Close all modals
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        const modalInstance = bootstrap.Modal.getInstance(modal);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+    });
+    
+    // Remove all backdrops
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => backdrop.remove());
+    
+    // Clean body classes and styles
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+    
+    console.log('Modal state cleaned');
+}
+
+// Helper functions needed for the goals system
+function updateProgressDisplay(value) {
+    document.getElementById('progressDisplay').textContent = value + '%';
+}
+
+// New progress update flow with explanation modal
+function promptForProgressUpdate(goalId) {
+    const goal = goals.find(g => g.id === goalId);
+    const oldProgress = goal.progress_percentage;
+    const newProgress = parseInt(document.getElementById('progressSlider').value);
+    
+    if (oldProgress === newProgress) {
+        alert('Progress has not changed.');
+        return;
+    }
+    
+    // Create a modal asking for explanation
+    const progressModalHtml = `
+        <div class="modal fade" id="progressUpdateModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Explain Progress Update</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>Progress Change:</strong> ${oldProgress}% → ${newProgress}%</p>
+                        <div class="mb-3">
+                            <label for="progressComment" class="form-label">Please explain this progress update:</label>
+                            <textarea class="form-control" id="progressComment" rows="3" placeholder="Explain what work was completed, challenges encountered, next steps, etc." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="submitProgressUpdate(${goalId}, ${oldProgress}, ${newProgress})">Update Progress</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Remove existing modal if present
+    const existingModal = document.getElementById('progressUpdateModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+    
+    // Add modal to page
+    document.body.insertAdjacentHTML('beforeend', progressModalHtml);
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('progressUpdateModal'));
+    modal.show();
+    
+    // Focus on the textarea
+    document.getElementById('progressComment').focus();
+}
+
+async function submitProgressUpdate(goalId, oldProgress, newProgress) {
+    const comment = document.getElementById('progressComment').value.trim();
+    
+    if (!comment) {
+        alert('Please provide an explanation for the progress update.');
+        return;
+    }
+    
+    try {
+        // Update progress
+        await apiCall(`/api/goals/${goalId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ progress_percentage: newProgress })
+        });
+        
+        // Add user's comment explaining the progress change
+        await apiCall(`/api/goals/${goalId}/comments`, {
+            method: 'POST',
+            body: JSON.stringify({ 
+                comment: `Progress updated from ${oldProgress}% to ${newProgress}%: ${comment}` 
+            })
+        });
+        
+        // Close the progress modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('progressUpdateModal'));
+        modal.hide();
+        
+        // Update the goals list in the background
+        loadGoals();
+        loadStats();
+        
+        // Refresh notifications (supervisor will get notified about comment)
+        loadNotifications();
+        
+        // Update the progress bar in the details modal
+        const modalProgressBar = document.querySelector('#goalDetailsModal .progress-bar');
+        if (modalProgressBar) {
+            modalProgressBar.style.width = newProgress + '%';
+            modalProgressBar.textContent = newProgress + '%';
+        }
+        
+        // Update the slider value in the details modal
+        const progressSlider = document.getElementById('progressSlider');
+        if (progressSlider) {
+            progressSlider.value = newProgress;
+        }
+        
+        // Refresh comments to show the new comment
+        await refreshCommentsSection(goalId);
+        
+        // Show success message
+        showSuccessMessage('Progress updated successfully!');
+        
+    } catch (error) {
+        console.error('Failed to update progress:', error);
+        alert('Failed to update progress. Please try again.');
+    }
+}
+
+async function updateStatus(goalId) {
+    const newStatus = document.getElementById('statusSelect').value;
+    
+    try {
+        await apiCall(`/api/goals/${goalId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ status: newStatus })
+        });
+        
+        // Update the goals list in the background
+        loadGoals();
+        loadStats();
+        loadNotifications(); // Refresh notifications if needed
+        
+        // Show success message
+        showSuccessMessage('Goal status updated successfully!');
+        
+    } catch (error) {
+        console.error('Failed to update status:', error);
+        // Error already shown by apiCall function, no need for additional alert
+    }
+}
+
+// Add new function to refresh just the comments section
+async function refreshCommentsSection(goalId) {
+    try {
+        const comments = await apiCall(`/api/goals/${goalId}/comments`);
+        
+        const commentsList = document.getElementById('commentsList');
+        if (commentsList) {
+            commentsList.innerHTML = comments.map(comment => `
+                <div class="border rounded p-2 mb-2">
+                    <strong>${comment.user_name}:</strong> ${comment.comment}
+                    <small class="text-muted d-block">${new Date(comment.created_at).toLocaleString()}</small>
+                </div>
+            `).join('') || '<p class="text-muted">No comments yet</p>';
+        }
+    } catch (error) {
+        console.error('Failed to refresh comments:', error);
+    }
+}
+
+// View specific employee's goal from notification
+function viewEmployeeGoal(employeeId, goalId) {
+    // Switch to the employee's view
+    currentEmployee = employeeId;
+    isViewingMyGoals = false;
+    
+    const employee = employees.find(emp => emp.id === employeeId);
+    if (employee) {
+        document.getElementById('employeeSelect').value = employeeId;
+        updateViewTitle(employee.full_name);
+    }
+    
+    // Close the pending approvals modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('notificationsModal'));
+    if (modal) modal.hide();
+    
+    // Load the employee's goals and then open the specific goal details
+    loadGoals().then(() => {
+        setTimeout(() => viewGoalDetails(goalId), 500); // Small delay to ensure rendering
+    });
+}
+
+// Quick approve from notification
+async function quickApprove(goalId) {
+    const confirmation = confirm('Approve this goal as completed?');
+    if (!confirmation) return;
+    
+    try {
+        await apiCall(`/api/goals/${goalId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ 
+                supervisor_approved: true,
+                status: 'completed'
+            })
+        });
+        
+        // Add automatic comment
+        await apiCall(`/api/goals/${goalId}/comments`, {
+            method: 'POST',
+            body: JSON.stringify({ 
+                comment: 'Goal approved and marked as completed by supervisor.' 
+            })
+        });
+        
+        // Refresh notifications and current view
+        loadNotifications();
+        loadGoals();
+        loadStats();
+        
+        // Update the pending approvals modal if open
+        const modal = document.getElementById('notificationsModal');
+        if (modal && bootstrap.Modal.getInstance(modal)) {
+            showPendingApprovals(); // Refresh the modal
+        }
+        
+        alert('Goal approved and completed!');
+    } catch (error) {
+        console.error('Failed to approve goal:', error);
+    }
+}
+
+// Add helper function for success messages
+function showSuccessMessage(message) {
+    // Create a temporary success alert in the modal
+    const modalBody = document.getElementById('goalDetailsBody');
+    const existingAlert = modalBody.querySelector('.alert-success');
+    
+    // Remove existing success message if any
+    if (existingAlert) {
+        existingAlert.remove();
+    }
+    
+    // Add new success message at the top
+    const successAlert = document.createElement('div');
+    successAlert.className = 'alert alert-success alert-dismissible fade show';
+    successAlert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    modalBody.insertBefore(successAlert, modalBody.firstChild);
+    
+    // Auto-remove after 3 seconds
+    setTimeout(() => {
+        if (successAlert.parentNode) {
+            successAlert.remove();
+        }
+    }, 3000);
+}
+
+// Add function to delete a goal
+async function deleteGoal(goalId, goalTitle) {
+    // Simplified permission check - let the backend handle the detailed authorization
+    if (!window.currentUser.is_supervisor && !window.currentUser.is_group_leader && !window.currentUser.is_admin) {
+        alert('Only supervisors and group leaders can delete goals.');
+        return;
+    }
+
+    const confirmation = confirm(`Are you sure you want to delete the goal "${goalTitle}"? This action cannot be undone.`);
+    if (!confirmation) return;
+
+    try {
+        await apiCall(`/api/goals/${goalId}`, { method: 'DELETE' });
+        loadGoals();
+        loadStats();
+        loadNotifications();
+        alert('Goal deleted successfully!');
+    } catch (error) {
+        console.error('Failed to delete goal:', error);
+        alert('Failed to delete goal. Please try again.');
+    }
+}
+
+// Test role simulation logic removed - was never working properly
+</script>
+{% endblock %} 

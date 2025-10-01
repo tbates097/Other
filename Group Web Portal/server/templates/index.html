@@ -1,0 +1,517 @@
+{% extends "base.html" %}
+
+{% block title %}Department Dashboard Portal - Home{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Enhanced card styling */
+    .card {
+        margin-bottom: 2rem;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Stronger gradient for card-header */
+    .card-header {
+        background: linear-gradient(45deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        color: white;
+        border-bottom: none;
+        padding: 1.25rem;
+    }
+
+    .card-header h3 {
+        margin: 0;
+        font-weight: 500;
+        color: white;
+    }
+
+    /* Card header and tab navbar base styles */
+    .card-header,
+    .d-flex.justify-content-between.align-items-center {
+        background: linear-gradient(45deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        padding: 1.25rem;
+        border-bottom: none;
+    }
+
+    /* Ensure ALL text in both sections is white */
+    .card-header,
+    .card-header h3,
+    .card-header *,
+    .d-flex.justify-content-between.align-items-center,
+    .d-flex.justify-content-between.align-items-center h4,
+    .d-flex.justify-content-between.align-items-center * {
+        color: white !important;
+    }
+
+    /* Enhanced tab navigation styling */
+    .dashboard-nav {
+        margin-top: 2rem;  /* Extra spacing after container content */
+    }
+
+    .dashboard-nav .nav-pills .nav-link {
+        color: #495057;
+        background-color: transparent;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .dashboard-nav .nav-pills .nav-link:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .dashboard-nav .nav-pills .nav-link.active {
+        color: #fff;
+        background-color: var(--bs-primary);
+    }
+
+    /* Layout section styling */
+    .layout-section {
+        margin-bottom: 2rem;
+    }
+
+    .layout-section .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin-right: -15px;
+        margin-left: -15px;
+    }
+
+    .layout-section .col-md-6 {
+        display: flex;
+        flex-direction: column;
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    /* Section header styling */
+    .section-header {
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-radius: 0.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-header h3 {
+        color: #212529;
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+    }
+
+    .section-header p {
+        color: #6c757d;
+        margin-bottom: 0;
+    }
+
+    /* Animation */
+    .dashboard-content {
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Alert styling enhancement */
+    .alert-success {
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* Button enhancements */
+    .btn {
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn-outline-primary {
+        border-width: 2px;
+    }
+
+    /* Text styling */
+    .text-muted {
+        color: #6c757d !important;
+    }
+
+    /* List group item enhancement */
+    .list-group-item {
+        border: none;
+        padding: 1.25rem;
+    }
+
+    /* Column layout enhancement */
+    .col-md-4, .col-md-6 {
+        margin-bottom: 1.5rem;
+    }
+
+    /* Card body padding adjustment */
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* Icon styling */
+    .bi {
+        margin-right: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<script type="text/javascript">
+    // Replace 'dashboards_index_endpoint_name' with the actual endpoint name 
+    // for the root of your Department Dashboards application.
+    var appRoot = "{{ url_for('index') }}"; 
+
+    if (appRoot.endsWith('/') && appRoot.length > 1) {
+        appRoot = appRoot.slice(0, -1);
+    }
+    window.API_BASE_PATH = appRoot; // This should become "/dashboards"
+    console.log("Department Dashboards - API_BASE_PATH set to: " + window.API_BASE_PATH); 
+</script>
+<div class="container">
+    <div class="row">
+        <div class="col">
+            <!-- Welcome Header Card -->
+            <div class="card department-card">
+                <div class="card-header">
+                    <h3 class="mb-0">Welcome to the Department Dashboard Portal</h3>
+                </div>
+                <div class="card-body">
+                    <p class="lead opacity-75">
+                        This portal provides access to department-specific dashboards with various metrics, visualizations, and reports.
+                    </p>
+                    {% if not current_user.is_authenticated %}
+                        <p>Please <a href="{{ url_for('login') }}">log in</a> to access your dashboard.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                {% if not current_user.is_admin %}
+                    <div class="alert alert-success mt-4">
+                        <h4 class="alert-heading">Welcome, {{ current_user.username }}!</h4>
+                        <p>You are currently logged in. Access your personalized dashboard to view your metrics and KPIs.</p>
+                        <a href="{{ url_for('view_user_dashboard') }}" class="btn btn-primary">Go to My Dashboard</a>
+                    </div>
+
+                    <div class="column-container">
+                        <div class="row">
+                            <div class="col-md-6 column">
+                                <div class="card department-card column-content">
+                                    <div class="card-header">
+                                        <h3 class="mb-0">My Dashboard</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-muted">Access your personal dashboard with individualized metrics and KPIs.</p>
+                                        <a href="{{ url_for('view_user_dashboard') }}" class="btn btn-primary">
+                                            <i class="bi bi-person"></i> View My Dashboard
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {% if current_user.department_id %}
+                            <div class="col-md-6 column">
+                                <div class="card department-card column-content">
+                                    <div class="card-header">
+                                        <h3 class="mb-0">Department Dashboard</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="list-group">
+                                            <div class="list-group-item border-0">
+                                                <h5 class="mb-1">{{ current_user.department.name }}</h5>
+                                                <p class="mb-1 text-muted">{{ current_user.department.description or 'No description available' }}</p>
+                                                <a href="{{ url_for('department', department_id=current_user.department_id) }}" class="btn btn-primary mt-2">
+                                                    <i class="bi bi-building"></i> View Department Dashboard
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if current_user.is_admin %}
+                <!-- Administration panel for admin users -->
+                <div class="column-container">
+                    <div class="card department-card">
+                        <div class="card-header">
+                            <h3 class="mb-0">Administration</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- First row: User Management, Departments, Dashboards -->
+                            <div class="row mb-3">
+                                <div class="col-md-4 column">
+                                    <div class="card department-card column-content">
+                                        <div class="card-body text-center">
+                                            <h5>User Management</h5>
+                                            <p class="text-muted">Manage user accounts and permissions</p>
+                                            <a href="{{ url_for('admin_users') }}" class="btn btn-outline-primary">
+                                                <i class="bi bi-people"></i> Manage Users
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 column">
+                                    <div class="card department-card column-content">
+                                        <div class="card-body text-center">
+                                            <h5>Departments</h5>
+                                            <p class="text-muted">Manage department settings</p>
+                                            <a href="{{ url_for('admin_departments') }}" class="btn btn-outline-primary">
+                                                <i class="bi bi-building"></i> Manage Departments
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 column">
+                                    <div class="card department-card column-content">
+                                        <div class="card-body text-center">
+                                            <h5>Dashboards</h5>
+                                            <p class="text-muted">Manage all department and user dashboards</p>
+                                            <a href="{{ url_for('admin_dashboards') }}" class="btn btn-outline-primary">
+                                                <i class="bi bi-grid"></i> Manage Dashboards
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Second row: Goals, Training -->
+                            <div class="row">
+                                <div class="col-md-6 column">
+                                    <div class="card department-card column-content">
+                                        <div class="card-body text-center">
+                                            <h5>Goals</h5>
+                                            <p class="text-muted">Manage employee goals and objectives</p>
+                                            <a href="{{ url_for('goals_page') }}" class="btn btn-outline-primary">
+                                                <i class="bi bi-bullseye"></i> Manage Goals
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 column">
+                                    <div class="card department-card column-content">
+                                        <div class="card-body text-center">
+                                            <h5>Training</h5>
+                                            <p class="text-muted">View and manage department training matrices</p>
+                                            <a href="{{ url_for('admin_training') }}" class="btn btn-outline-primary">
+                                                <i class="bi bi-clipboard-data"></i> Manage Training
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% elif current_user.is_supervisor %}
+                <!-- Supervisor Tools -->
+                <div class="column-container">
+                    <div class="card department-card">
+                        <div class="card-header">
+                            <h3 class="mb-0">Supervisor Tools</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% if current_user.department_id %}
+                                <div class="col-md-6 column">
+                                    <div class="card department-card column-content">
+                                        <div class="card-body text-center">
+                                            <h5>Department Users</h5>
+                                            <p class="text-muted">Manage dashboards for users in your department</p>
+                                            <a href="{{ url_for('department_user_dashboards', department_id=current_user.department_id) }}" class="btn btn-outline-primary">
+                                                <i class="bi bi-people"></i> View Department Users
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <div class="col-md-6 column">
+                                    <div class="card department-card column-content">
+                                        <div class="card-body text-center">
+                                            <h5>Supervisor Dashboard</h5>
+                                            <p class="text-muted">Access supervisor-specific tools and reports</p>
+                                            <div class="d-grid gap-2">
+                                                {% if current_user.department_id %}
+                                                <a href="{{ url_for('dashboard_builder', dashboard_type='department', identifier=current_user.department_id) }}" class="btn btn-outline-primary">
+                                                    <i class="bi bi-building"></i> Department Dashboard Builder
+                                                </a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#employeeDashboardModal">
+                                                    <i class="bi bi-people"></i> Employee Dashboard Builder
+                                                </button>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if current_user.is_authenticated and current_user.is_supervisor %}
+<!-- Employee Dashboard Selection Modal -->
+<div class="modal fade" id="employeeDashboardModal" tabindex="-1" aria-labelledby="employeeDashboardModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="employeeDashboardModalLabel">Select Employee Dashboard</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Search box -->
+        <div class="mb-3">
+          <input type="text" class="form-control" id="employeeSearch" placeholder="Search employees...">
+        </div>
+        
+        <!-- Loading indicator -->
+        <div id="employeeLoadingIndicator" class="text-center p-3">
+          <div class="spinner-border text-primary"></div>
+          <p class="mt-2">Loading employees...</p>
+        </div>
+        
+        <!-- Employee list -->
+        <div class="list-group employee-list" id="employeeList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <a href="{{ url_for('department_user_dashboards', department_id=current_user.department_id) }}" class="btn btn-primary">
+          View All Employees
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Initialize the employee dashboard modal
+document.addEventListener('DOMContentLoaded', function() {
+  // Get reference to modal elements
+  const modal = document.getElementById('employeeDashboardModal');
+  const searchInput = document.getElementById('employeeSearch');
+  const employeeList = document.getElementById('employeeList');
+  const loadingIndicator = document.getElementById('employeeLoadingIndicator');
+  
+  // Load employees when modal is shown
+  modal.addEventListener('show.bs.modal', function() {
+    fetchEmployees();
+  });
+  
+  // Add search functionality
+  searchInput.addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const employeeItems = employeeList.querySelectorAll('.list-group-item');
+    
+    employeeItems.forEach(item => {
+      const employeeName = item.getAttribute('data-name').toLowerCase();
+      const employeeUsername = item.getAttribute('data-username').toLowerCase();
+      const employeeTitle = item.getAttribute('data-title').toLowerCase();
+      
+      if (employeeName.includes(searchTerm) || 
+          employeeUsername.includes(searchTerm) || 
+          employeeTitle.includes(searchTerm)) {
+        item.style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  });
+  
+  // Function to fetch employees from the server
+  function fetchEmployees() {
+    // Show loading indicator
+    loadingIndicator.style.display = 'block';
+    employeeList.innerHTML = '';
+    
+    // Make AJAX request to get employees
+    fetch(window.API_BASE_PATH + '/api/supervisor/employees')
+      .then(response => response.json())
+      .then(data => {
+        // Hide loading indicator
+        loadingIndicator.style.display = 'none';
+        
+        if (data.success) {
+          renderEmployeeList(data.employees);
+        } else {
+          employeeList.innerHTML = `<div class="alert alert-danger">${data.error || 'Failed to load employees'}</div>`;
+        }
+      })
+      .catch(error => {
+        loadingIndicator.style.display = 'none';
+        employeeList.innerHTML = `<div class="alert alert-danger">Error loading employees: ${error.message}</div>`;
+      });
+  }
+  
+  // Function to render employee list
+  function renderEmployeeList(employees) {
+    if (employees.length === 0) {
+      employeeList.innerHTML = '<div class="alert alert-info">No employees found.</div>';
+      return;
+    }
+    
+    // Generate HTML for each employee
+    employees.forEach(employee => {
+      const item = document.createElement('a');
+      item.href = `/dashboard_builder/user/${employee.id}`;
+      item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+      item.setAttribute('data-name', employee.name);
+      item.setAttribute('data-username', employee.username);
+      item.setAttribute('data-title', employee.title || '');
+
+      // Create the content for the list item
+      const content = document.createElement('div');
+      content.innerHTML = `
+        <strong>${employee.name}</strong>
+        ${employee.title ? `<span class="text-muted"> - ${employee.title}</span>` : ''}
+        ${employee.is_supervisor ? `<span class="badge bg-info ms-2">Supervisor</span>` : ''}
+      `;
+      
+      // Create the badges container
+      const badgesContainer = document.createElement('div');
+      
+      // Add "Edit" or "Create" badge based on whether the employee has a dashboard
+      const actionBadge = document.createElement('span');
+      if (employee.has_dashboard) {
+        actionBadge.className = 'badge bg-primary rounded-pill';
+        actionBadge.textContent = 'Edit';
+      } else {
+        actionBadge.className = 'badge bg-success rounded-pill';
+        actionBadge.textContent = 'Create';
+      }
+      badgesContainer.appendChild(actionBadge);
+      
+      // Add the elements to the list item
+      item.appendChild(content);
+      item.appendChild(badgesContainer);
+      
+      // Add the list item to the list
+      employeeList.appendChild(item);
+    });
+  }
+});
+</script>
+{% endif %}
+{% endblock %} 

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h1>User Management</h1>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Users</h5>
+            <a href="{{ url_for('admin_user_add') }}" class="btn btn-primary btn-sm">Add User</a>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> 
+                <strong>User Roles:</strong>
+                <ul>
+                    <li><span class="badge bg-info">Supervisor</span> - Can manage content for their departments</li>
+                    <li><span class="badge bg-primary">Admin</span> - Have full access to manage departments, users, and dashboards</li>
+                </ul>
+            </div>
+            
+            {% if users %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                                <tr {% if user.is_admin %}class="table-primary"{% elif user.is_supervisor %}class="table-info"{% endif %}>
+                                    <td>{{ user.id }}</td>
+                                    <td>{{ user.username }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>{{ user.department.name if user.department else '-' }}</td>
+                                    <td>
+                                        {% if user.is_admin %}
+                                            <span class="badge bg-primary">Admin</span>
+                                        {% endif %}
+                                        {% if user.is_supervisor %}
+                                            <span class="badge bg-info">Supervisor</span>
+                                        {% endif %}
+                                        {% if not user.is_admin and not user.is_supervisor %}
+                                            <span class="badge bg-secondary">User</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if user.need_password_reset %}
+                                            <span class="badge bg-warning">Password Reset Needed</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('admin_user_edit', user_id=user.id) }}" class="btn btn-sm btn-info">Edit</a>
+                                            {% if user.id != current_user.id %}
+                                                <a href="{{ url_for('admin_user_delete', user_id=user.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this user?');">Delete</a>
+                                                {% if user.is_supervisor %}
+                                                    <a href="{{ url_for('admin_user_toggle_supervisor', user_id=user.id) }}" class="btn btn-sm btn-warning">Remove Supervisor</a>
+                                                {% else %}
+                                                    <a href="{{ url_for('admin_user_toggle_supervisor', user_id=user.id) }}" class="btn btn-sm btn-success">Make Supervisor</a>
+                                                {% endif %}
+                                                {% if user.is_admin %}
+                                                    <a href="{{ url_for('admin_user_toggle_admin', user_id=user.id) }}" class="btn btn-sm btn-warning">Remove Admin</a>
+                                                {% else %}
+                                                    <a href="{{ url_for('admin_user_toggle_admin', user_id=user.id) }}" class="btn btn-sm btn-primary">Make Admin</a>
+                                                {% endif %}
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-center">No users found. <a href="{{ url_for('admin_user_add') }}">Add one now</a>.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Filter by Department</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-6">
+                    <select name="department" class="form-select">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.id }}" {% if request.args.get('department') == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+    });
+</script>
+{% endblock %} 

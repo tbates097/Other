@@ -1,0 +1,77 @@
+{
+    "groupName": "Mechanical Metrology",
+    "supervisorInfo": {
+        "supervisors": [
+            "Mark Trozzi",
+            "Brian Lamouree"
+        ]
+    },
+    "hierarchy": {
+        "Mark Trozzi": {
+            "role": "group leader",
+            "reports_to": "Brian Lamouree",
+            "manages": [
+                "Christopher DelSignore", 
+                "Geofrey Schliffka"
+            ]
+        },
+        "Brian Lamouree": {
+            "role": "supervisor", 
+            "reports_to": null,
+            "manages": [
+                "Brian Mowry",
+                "Nicholas Guy",
+                "Dustin Younge",
+                "Mark Trozzi"
+            ]
+        },
+        "Dustin Younge": {
+            "role": "employee",
+            "reports_to": "Brian Lamouree",
+            "manages": []
+        },
+        "Nicholas Guy": {
+            "role": "employee",
+            "reports_to": "Brian Lamouree", 
+            "manages": []
+        },
+        "Geofrey Schliffka": {
+            "role": "employee",
+            "reports_to": "Mark Trozzi",
+            "manages": []
+        },
+        "Brian Mowry": {
+            "role": "employee", 
+            "reports_to": "Brian Lamouree",
+            "manages": []
+        },
+        "Christopher DelSignore": {
+            "role": "employee",
+            "reports_to": "Mark Trozzi", 
+            "manages": []
+        }
+    },
+    "fullTimeMembersInfo": {
+        "fullTimeMembersInGroup": [
+            "Mark Trozzi",
+            "Dustin Younge", 
+            "Nicholas Guy",
+            "Geofrey Schliffka",
+            "Brian Mowry",
+            "Christopher DelSignore"
+        ]
+    },
+    "allMembersInfo": {
+        "allMembersInGroup": [
+            "Mark Trozzi",
+            "Todd Bates",
+            "Andy Tempalski", 
+            "Jeremy Moist",
+            "Nicholas Guy",
+            "Geofrey Schliffka",
+            "Benjamin Somerville",
+            "Brian Mowry",
+            "Christopher DelSignore"
+        ]
+    }
+}

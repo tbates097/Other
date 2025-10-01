@@ -1,0 +1,31 @@
+BigQuery:
+
+JobProd:
+Source for identifying job number, so number, company
+Good place to start establishing relevant join data
+
+InvcHead:
+Source for dollars
+OrderNum
+InvoiceAmt
+
+
+LaborDtl:
+Source for labor
+OprSeq = Op code on router
+ResourceGrpID = Name code for group
+ChangedBy = Employee name
+
+Met Database only shows stage serial number, Met time will most likely be under prod svc job number
+
+To put dollars values to the efficiency chart:
+Send BigQuery:
+OrderNum = SO
+ResourceGroupID = Group
+ChangedBy = User Name
+
+
+
+
+
+

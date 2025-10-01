@@ -1,0 +1,11 @@
+SELECT  
+  created,
+  issue,
+  SalesOrderNos,
+  ResponsibleEmpName,
+  description
+FROM `manufacturing-393214.Manufacturing_Datasets.JIRA_OOB_header` 
+  WHERE ResponsibleEmpName IN @groupList
+    AND DATE(created) >= DATE '2025-01-01'
+    AND DATE(created) <= DATE '2025-03-31'
+    

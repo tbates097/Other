@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Dashboards{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Manage Dashboards</h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2>Department Dashboards</h2>
+                    <a href="{{ url_for('admin_dashboard_create', dashboard_type='department') }}" class="btn btn-success">Create Department Dashboard</a>
+                </div>
+                <div class="card-body">
+                    {% if department_dashboards %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Department</th>
+                                        <th>Title</th>
+                                        <th>Last Updated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dashboard in department_dashboards %}
+                                        <tr>
+                                            <td>{{ dashboard.department.name }}</td>
+                                            <td>{{ dashboard.title }}</td>
+                                            <td>{{ dashboard.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="{{ url_for('view_department_dashboard', department_id=dashboard.department_id) }}" class="btn btn-sm btn-primary">View</a>
+                                                    <a href="{{ url_for('dashboard_builder', dashboard_type='department', identifier=dashboard.department_id) }}" class="btn btn-sm btn-success">Edit Dashboard</a>
+                                                    <a href="{{ url_for('admin_dashboard_edit', dashboard_id=dashboard.id) }}" class="btn btn-sm btn-info">Edit</a>
+                                                    <a href="{{ url_for('admin_dashboard_delete', dashboard_id=dashboard.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this dashboard?');">Delete</a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p>No department dashboards found. <a href="{{ url_for('admin_dashboard_create', dashboard_type='department') }}" class="btn btn-sm btn-success">Create one</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h2>User Dashboards</h2>
+                    <div>
+                        <a href="{{ url_for('admin_all_user_dashboards') }}" class="btn btn-info me-2">View All User Dashboards</a>
+                        <a href="{{ url_for('admin_dashboard_create', dashboard_type='user') }}" class="btn btn-success">Create User Dashboard</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if user_dashboards %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Department</th>
+                                        <th>User</th>
+                                        <th>Title</th>
+                                        <th>Last Updated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dashboard in user_dashboards %}
+                                        <tr>
+                                            <td>{{ dashboard.department.name }}</td>
+                                            <td>{{ dashboard.target_user.username }}</td>
+                                            <td>{{ dashboard.title }}</td>
+                                            <td>{{ dashboard.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="{{ url_for('view_user_dashboard_admin', dashboard_id=dashboard.id) }}" class="btn btn-sm btn-primary">View</a>
+                                                    <a href="{{ url_for('dashboard_builder', dashboard_type='user', identifier=dashboard.target_user_id) }}" class="btn btn-sm btn-success">Edit Dashboard</a>
+                                                    <a href="{{ url_for('admin_dashboard_edit', dashboard_id=dashboard.id) }}" class="btn btn-sm btn-info">Edit</a>
+                                                    <a href="{{ url_for('admin_dashboard_delete', dashboard_id=dashboard.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this dashboard?');">Delete</a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p>No user dashboards found. <a href="{{ url_for('admin_dashboard_create', dashboard_type='user') }}" class="btn btn-sm btn-success">Create one</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- No JavaScript needed anymore since we're using direct links -->
+{% endblock %}

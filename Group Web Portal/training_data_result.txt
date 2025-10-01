@@ -1,0 +1,993 @@
+=== TRAINING DATA RESULT ===
+
+Result type: <class 'dict'>
+Result keys: ['status', 'data']
+
+Full result content:
+{
+  "status": "success",
+  "data": {
+    "skills": [
+      60000,
+      60025,
+      60050,
+      60075,
+      60100,
+      60125,
+      60150,
+      60200,
+      60220,
+      60230,
+      60240,
+      60250,
+      60260,
+      60270,
+      60280,
+      60285,
+      60290,
+      60300,
+      60325,
+      60350,
+      60375,
+      60400,
+      60425,
+      60450,
+      60460,
+      60475,
+      60480,
+      60485,
+      60500,
+      60505,
+      60510,
+      60525,
+      60530,
+      60550,
+      60555,
+      60575,
+      60600,
+      60625,
+      60650
+    ],
+    "skillDetails": [
+      {
+        "code": 60000,
+        "description": "Look up Sales order Information",
+        "category": "Computer and Information Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60025,
+        "description": "Look-up proper Application Engineer",
+        "category": "Computer and Information Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60050,
+        "description": "Look-up proper Project Engineer",
+        "category": "Computer and Information Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60075,
+        "description": "Determine special testing from Sales Order",
+        "category": "Computer and Information Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60100,
+        "description": "Get shipping papers",
+        "category": "Computer and Information Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60125,
+        "description": "Know motor alignment orientation codes",
+        "category": "Computer and Information Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60150,
+        "description": "Know precision alignment codes",
+        "category": "Computer and Information Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60200,
+        "description": "A3200",
+        "category": "System Hook Up Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60220,
+        "description": "Ensemble",
+        "category": "System Hook Up Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60230,
+        "description": "Soloist",
+        "category": "System Hook Up Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60240,
+        "description": "Automation 1",
+        "category": "System Hook Up Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60250,
+        "description": "Basic stage tuning",
+        "category": "System Hook Up Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60260,
+        "description": "Perform scope data collection",
+        "category": "System Hook Up Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60270,
+        "description": "Writing simple motion programs",
+        "category": "System Hook Up Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60280,
+        "description": "Modifying / generating paramters",
+        "category": "System Hook Up Skill",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60285,
+        "description": "Final assembly pinning",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60290,
+        "description": "Alignment Scope/Vibra-Align",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60300,
+        "description": "Autocollimator",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60325,
+        "description": "Balancing (Spindle)",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60350,
+        "description": "Cap Probe (Linear & In-position testing)",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60375,
+        "description": "Digital Indicator",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60400,
+        "description": "Digital Levels",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60425,
+        "description": "Laser Interferometer (Single Axis)",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60450,
+        "description": "Laser Interferometer (Multi Axis)",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60460,
+        "description": "Training employees on 1D / 6D laser",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60475,
+        "description": "Laser Interferometer (2D Calibration)",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60480,
+        "description": "Laser Interferometer (2D Calibration) multi-zone",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60485,
+        "description": "Training employees on 2D Calibration",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60500,
+        "description": "Rotary Calibrator",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60505,
+        "description": "Calibration of rotary calibrator",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60510,
+        "description": "Ultradex testing",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60525,
+        "description": "Spin Test / Error Motion",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60530,
+        "description": "Dynamic testing",
+        "category": "Tool Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60550,
+        "description": "Hexapod base / platform measurements",
+        "category": "Product Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60555,
+        "description": "Hexapod strut testing",
+        "category": "Product Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60575,
+        "description": "AMG Gimbals",
+        "category": "Product Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60600,
+        "description": "ABRX ball testing",
+        "category": "Product Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60625,
+        "description": "Laserturn",
+        "category": "Product Skills",
+        "skillSet": "Metrology Technician"
+      },
+      {
+        "code": 60650,
+        "description": "Thermo-Comp",
+        "category": "Product Skills",
+        "skillSet": "Metrology Technician"
+      }
+    ],
+    "employees": {
+      "Mark Trozzi": {
+        "60000": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60025": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60050": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60075": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60100": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60125": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60150": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60200": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60220": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60230": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60240": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60250": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60260": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60270": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60280": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60285": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60290": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60300": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60325": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60350": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60375": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60400": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60425": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60450": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60460": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60475": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60480": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60485": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60500": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60505": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60510": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60525": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60530": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60550": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60555": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60575": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60600": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60625": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60650": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        }
+      },
+      "Dustin Younge": {
+        "60000": {
+          "status": "Proficient",
+          "date": "2025-07-18"
+        },
+        "60025": {
+          "status": "Proficient",
+          "date": "2025-07-18"
+        },
+        "60050": {
+          "status": "Proficient",
+          "date": "2025-07-18"
+        },
+        "60075": {
+          "status": "Proficient",
+          "date": "2025-07-18"
+        },
+        "60125": {
+          "status": "Proficient",
+          "date": "2025-07-18"
+        },
+        "60150": {
+          "status": "Proficient",
+          "date": "2025-07-18"
+        },
+        "60200": {
+          "status": "Self Sufficient",
+          "date": "2025-06-27"
+        },
+        "60220": {
+          "status": "Self Sufficient",
+          "date": "2024-04-22"
+        },
+        "60230": {
+          "status": "-",
+          "date": null
+        },
+        "60240": {
+          "status": "Self Sufficient",
+          "date": "2024-04-22"
+        },
+        "60250": {
+          "status": "Self Sufficient",
+          "date": "2025-01-09"
+        },
+        "60260": {
+          "status": "Trained",
+          "date": "2025-06-27"
+        },
+        "60270": {
+          "status": "Trained",
+          "date": "2025-06-27"
+        },
+        "60280": {
+          "status": "Trained",
+          "date": "2025-01-09"
+        },
+        "60285": {
+          "status": "Proficient",
+          "date": "2025-07-16"
+        },
+        "60290": {
+          "status": "Self Sufficient",
+          "date": "2025-07-16"
+        },
+        "60300": {
+          "status": "Proficient",
+          "date": "2024-06-05"
+        },
+        "60325": {
+          "status": "Trained",
+          "date": "2025-07-16"
+        },
+        "60350": {
+          "status": "Proficient",
+          "date": "2025-07-16"
+        },
+        "60375": {
+          "status": "Proficient",
+          "date": "2024-06-05"
+        },
+        "60400": {
+          "status": "Self Sufficient",
+          "date": "2025-07-16"
+        },
+        "60425": {
+          "status": "Proficient",
+          "date": "2025-07-16"
+        },
+        "60450": {
+          "status": "Proficient",
+          "date": "2025-07-16"
+        },
+        "60460": {
+          "status": "Self Sufficient",
+          "date": "2025-06-27"
+        },
+        "60475": {
+          "status": "Self Sufficient",
+          "date": "2024-06-05"
+        },
+        "60480": {
+          "status": "Trained",
+          "date": "2025-07-16"
+        },
+        "60485": {
+          "status": "Trained",
+          "date": "2025-06-27"
+        },
+        "60500": {
+          "status": "Proficient",
+          "date": "2025-07-16"
+        },
+        "60525": {
+          "status": "Self Sufficient",
+          "date": "2025-07-16"
+        }
+      },
+      "Nick Guy": {
+        "60000": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60025": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60050": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60075": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60125": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60150": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60200": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60220": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60230": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60240": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60280": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60285": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60290": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60300": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60375": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60400": {
+          "status": "Trained",
+          "date": "2025-03-04"
+        },
+        "60425": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60450": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60475": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60500": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60510": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60525": {
+          "status": "Proficient",
+          "date": "2025-03-04"
+        },
+        "60550": {
+          "status": "Trained",
+          "date": "2025-03-04"
+        },
+        "60575": {
+          "status": "Trained",
+          "date": "2025-03-04"
+        },
+        "60625": {
+          "status": "Self Sufficient",
+          "date": "2025-03-04"
+        },
+        "60650": {
+          "status": "Trained",
+          "date": "2025-03-04"
+        }
+      },
+      "Geofrey Schliffka": {
+        "60000": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60025": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60050": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60075": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60125": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60150": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60200": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60220": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60230": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60240": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60250": {
+          "status": "Trained",
+          "date": "2024-01-30"
+        },
+        "60285": {
+          "status": "Trained",
+          "date": "2024-01-30"
+        },
+        "60290": {
+          "status": "Trained",
+          "date": "2024-01-30"
+        },
+        "60300": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60325": {
+          "status": "Trained",
+          "date": "2024-01-30"
+        },
+        "60375": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60400": {
+          "status": "Trained",
+          "date": "2024-01-30"
+        },
+        "60425": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60450": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60475": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60500": {
+          "status": "Proficient",
+          "date": "2024-01-30"
+        },
+        "60510": {
+          "status": "Trained",
+          "date": "2024-01-30"
+        },
+        "60525": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60575": {
+          "status": "Trained",
+          "date": "2024-01-30"
+        },
+        "60600": {
+          "status": "Self Sufficient",
+          "date": "2024-01-30"
+        },
+        "60625": {
+          "status": "Trained",
+          "date": "2024-01-30"
+        }
+      },
+      "Brian Mowry": {
+        "60000": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60025": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60050": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60075": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60125": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60150": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60200": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60220": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60230": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60240": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60250": {
+          "status": "Self Sufficient",
+          "date": "2023-01-30"
+        },
+        "60260": {
+          "status": "Trained",
+          "date": "2023-01-30"
+        },
+        "60270": {
+          "status": "Trained",
+          "date": "2025-07-17"
+        },
+        "60280": {
+          "status": "Self Sufficient",
+          "date": "2025-07-17"
+        },
+        "60285": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60290": {
+          "status": "Self Sufficient",
+          "date": "2025-07-17"
+        },
+        "60300": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60325": {
+          "status": "Self Sufficient",
+          "date": "2023-01-30"
+        },
+        "60350": {
+          "status": "Proficient",
+          "date": "2025-07-17"
+        },
+        "60375": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60400": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60425": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60450": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60460": {
+          "status": "-",
+          "date": null
+        },
+        "60475": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60480": {
+          "status": "Trained",
+          "date": "2025-07-17"
+        },
+        "60500": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60510": {
+          "status": "Self Sufficient",
+          "date": "2023-01-30"
+        },
+        "60525": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        },
+        "60530": {
+          "status": "Trained",
+          "date": "2025-03-04"
+        },
+        "60550": {
+          "status": "Self Sufficient",
+          "date": "2025-01-17"
+        },
+        "60555": {
+          "status": "Self Sufficient",
+          "date": "2025-01-17"
+        },
+        "60575": {
+          "status": "Self Sufficient",
+          "date": "2025-01-17"
+        },
+        "60600": {
+          "status": "Self Sufficient",
+          "date": "2023-01-30"
+        },
+        "60625": {
+          "status": "Proficient",
+          "date": "2023-01-30"
+        }
+      },
+      "Christopher DelSignore": {
+        "60000": {
+          "status": "Trained",
+          "date": "2024-11-11"
+        },
+        "60025": {
+          "status": "Trained",
+          "date": "2024-11-11"
+        },
+        "60050": {
+          "status": "Trained",
+          "date": "2024-11-11"
+        },
+        "60075": {
+          "status": "Trained",
+          "date": "2024-11-11"
+        },
+        "60125": {
+          "status": "Trained",
+          "date": "2025-01-15"
+        },
+        "60150": {
+          "status": "Trained",
+          "date": "2024-11-23"
+        },
+        "60200": {
+          "status": "Trained",
+          "date": "2024-11-23"
+        },
+        "60220": {
+          "status": "Trained",
+          "date": "2025-07-17"
+        },
+        "60240": {
+          "status": "Trained",
+          "date": "2024-11-11"
+        },
+        "60250": {
+          "status": "Trained",
+          "date": "2024-12-01"
+        },
+        "60300": {
+          "status": "Trained",
+          "date": "2024-12-20"
+        },
+        "60375": {
+          "status": "Trained",
+          "date": "2024-11-13"
+        },
+        "60425": {
+          "status": "Trained",
+          "date": "2024-11-11"
+        },
+        "60450": {
+          "status": "Trained",
+          "date": "2025-02-01"
+        },
+        "60475": {
+          "status": "Trained",
+          "date": "2025-02-25"
+        },
+        "60500": {
+          "status": "Trained",
+          "date": "2024-12-06"
+        },
+        "60525": {
+          "status": "Trained",
+          "date": "2025-01-15"
+        }
+      },
+      "Test Leader": {},
+      "John Smith": {},
+      "Jane Doe": {}
+    }
+  }
+}

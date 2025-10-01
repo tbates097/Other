@@ -1,0 +1,106 @@
+/* Custom styles for the Department Dashboard Portal */
+
+/* Dashboard iframe container */
+.dashboard-container {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+/* Department cards */
+.department-card {
+    transition: transform 0.2s ease;
+    margin-bottom: 15px;
+}
+
+.department-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Login form */
+.login-container {
+    max-width: 400px;
+    margin: 50px auto;
+}
+
+/* Custom badge for department status */
+.badge-department {
+    background-color: #004C97;
+    color: white;
+}
+
+/* Custom styling for dashboard iframe */
+.dashboard-frame {
+    width: 100%;
+    height: 1000px;
+    border: none;
+}
+
+/* Chart container styles */
+.chart-container {
+    width: 100%;
+    display: block;
+    margin-bottom: 20px;
+    position: relative;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+    overflow: visible !important;
+}
+
+.chart-container iframe {
+    position: relative !important;
+    width: 100%;
+    height: 900px;
+    border: none;
+}
+
+/* Add this to ensure plot containers use full width */
+.plot-container {
+    width: 100%;
+    max-width: none;
+}
+
+.plot-item {
+    width: 100%;
+    max-width: none;
+}
+
+/* Remove the responsive adjustments since we want the chart to be fully visible */
+@media (max-width: 768px) {
+    .chart-container,
+    .chart-container iframe {
+        height: auto !important;
+    }
+}
+
+/* Column layout styles */
+.column-container {
+    margin-bottom: 2rem;
+}
+
+.column {
+    margin-bottom: 1rem;
+}
+
+.column-content {
+    height: 100%;
+}
+
+@media (max-width: 768px) {
+    .column {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Add smooth transitions */
+.column {
+    transition: all 0.3s ease;
+}
+
+/* Optional: Add hover effects */
+.column:hover {
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+} 

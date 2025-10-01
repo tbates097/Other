@@ -1,0 +1,11 @@
+SELECT
+  created,
+  issue,
+  Jobs,
+  ResponsibleEmpName,
+  component,
+  description
+ FROM `manufacturing-393214.Manufacturing_Datasets.JIRA_PRD_header`
+  WHERE component = 'Metrology'
+    AND DATE(created) >= DATE '2025-01-01'
+    AND DATE(created) <= DATE '2025-03-31'
